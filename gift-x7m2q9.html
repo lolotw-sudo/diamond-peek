@@ -272,7 +272,7 @@ const music=(()=>{
   }
   return{
     play(){try{
-      ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+      unmuteIOS();ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
       master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
       let end=loop(ac.currentTime+.05);const m=master;
       timer=setInterval(()=>{if(m!==master)return;if(end-ac.currentTime<2)end=loop(end)},500);
@@ -283,8 +283,11 @@ const music=(()=>{
 
 // 戳洞音效：先「啪」一聲戳破紙，再依卡片種類響一串鈴聲（全場行動往上、交換來回、鎖定往下）
 let sfxAc=null;
+// iPhone：網頁音效預設會被側邊靜音鍵擋掉；設成 playback 就會跟音樂一樣照常出聲
+function unmuteIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+unmuteIOS();
 function pokeSfx(kind){try{
-  sfxAc=sfxAc||new (window.AudioContext||window.webkitAudioContext)();const ac=sfxAc;ac.resume();const t0=ac.currentTime+.02;
+  unmuteIOS();sfxAc=sfxAc||new (window.AudioContext||window.webkitAudioContext)();const ac=sfxAc;ac.resume();const t0=ac.currentTime+.02;
   const n=Math.floor(ac.sampleRate*.12),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);
   for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
   const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.8;g.gain.value=.9;
