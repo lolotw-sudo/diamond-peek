@@ -79,6 +79,7 @@ footer p b{color:var(--paper)}
 .final p{margin:0;font-size:clamp(20px,3vw,36px);font-weight:700}
 #confetti{position:fixed;inset:0;z-index:7;pointer-events:none}
 
+.btn.big{font-family:var(--serif);font-size:clamp(44px,9vw,120px);padding:.25em 1.1em;border-radius:20px;background:var(--red);border:6px solid var(--gold);box-shadow:0 0 60px rgba(255,181,71,.45);animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
 .ask{width:min(92vw,460px);background:var(--night2);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:16px;text-align:center}
 .ask p{margin:0;font-size:20px;font-weight:700}
 .ask div{display:flex;gap:12px;justify-content:center}
@@ -128,6 +129,10 @@ footer p b{color:var(--paper)}
     <p class="nx" id="cNx"></p>
     <button class="btn" id="cOk" type="button">做完了，換下一位</button>
   </div>
+</div>
+
+<div class="veil" id="openV" hidden>
+  <button class="btn big" id="openBtn" type="button">拆禮物</button>
 </div>
 
 <div class="final" id="final" hidden>
@@ -193,12 +198,14 @@ function show(id){
   const c=CARDS[id],card=$('card');
   card.className='card '+c.k;$('cTag').textContent=c.t;$('cName').textContent=c.n;
   $('cDo').textContent=c.d;$('cEx').textContent=c.e;$('cEx').hidden=!c.e;
-  const nx=S.n>=16?'這是最後一張！做完就一起拆禮物':(c.nx||'');$('cNx').textContent=nx;$('cNx').hidden=!nx;
-  $('cOk').textContent=S.n>=16?'做完了，倒數拆禮物！':'做完了，換下一位';
+  const nx=S.n>=16?'這是最後一張！做完後按「拆禮物」':(c.nx||'');$('cNx').textContent=nx;$('cNx').hidden=!nx;
+  $('cOk').textContent=S.n>=16?'做完了':'做完了，換下一位';
   lastFocus=document.activeElement;$('veil').hidden=false;void card.offsetWidth;card.style.animation='none';void card.offsetWidth;card.style.animation='';
   $('cOk').focus();
 }
-$('cOk').onclick=()=>{$('veil').hidden=true;if(S.n>=16)finale();else if(lastFocus)lastFocus.focus()};
+$('cOk').onclick=()=>{$('veil').hidden=true;if(S.n>=16)askOpen();else if(lastFocus)lastFocus.focus()};
+function askOpen(){$('openV').hidden=false;$('openBtn').focus()}
+$('openBtn').onclick=()=>{$('openV').hidden=true;S.done=true;save();finale()};
 
 // 3、2、1，一起拆！
 function finale(){
@@ -206,16 +213,16 @@ function finale(){
   const seq=['3','2','1','一起拆！'];let i=0;
   (function step(){
     n.textContent=seq[i];n.className='n tick'+(i===3?' go':'');void n.offsetWidth;
-    if(i===3){$('fP').textContent='最後在你手上的，就是你的禮物。聖誕快樂！';$('fBack').hidden=false;$('fBack').focus();confetti();return}
+    if(i===3){$('fP').textContent='最後在你手上的，就是你的禮物。聖誕快樂！';$('fBack').hidden=false;$('fBack').focus();confetti();music.play();return}
     i++;setTimeout(step,1000);
   })();
 }
-$('fBack').onclick=()=>{$('final').hidden=true;stopConf()};
+$('fBack').onclick=()=>{$('final').hidden=true;stopConf();music.stop()};
 
 // 重新開始
 $('reset').onclick=()=>{$('askV').hidden=false;$('askNo').focus()};
 $('askNo').onclick=()=>{$('askV').hidden=true;$('reset').focus()};
-$('askYes').onclick=()=>{S=fresh();save();render();$('askV').hidden=true;$('reset').focus()};
+$('askYes').onclick=()=>{S=fresh();save();render();music.stop();$('askV').hidden=true;$('reset').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('askV').hidden)$('askNo').click()});
 
 // 雪
@@ -237,7 +244,45 @@ function fall(){if(!confOn)return;cx.clearRect(0,0,cc.width,cc.height);let alive
   if(alive)requestAnimationFrame(fall);else stopConf()}
 function stopConf(){confOn=false;cx.clearRect(0,0,cc.width,cc.height)}
 
+// 聖誕音樂：Jingle Bells 副歌（公版曲），用 Web Audio 合成鈴鐺音色，不需要音樂檔
+const music=(()=>{
+  let ac=null,master=null,timer=null;
+  const F={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+  const M=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+    ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
+    ['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+    ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+  const BASS=['C4','C4','C4','C4','F4','C4','D4','G4','C4','C4','C4','C4','F4','C4','G4','C4'];
+  const Q=.32;
+  function bell(t,f,d,v){
+    for(const [m,g] of [[1,1],[2,.35],[3.01,.12]]){
+      const o=ac.createOscillator(),a=ac.createGain();o.type=m===1?'triangle':'sine';o.frequency.value=f*m;
+      a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v*g,t+.01);a.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.35,d*1.4));
+      o.connect(a).connect(master);o.start(t);o.stop(t+d*1.5+.4);
+    }
+  }
+  function jingle(t){const n=Math.floor(ac.sampleRate*.08),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);
+    for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;h.type='highpass';h.frequency.value=6000;g.gain.value=.18;
+    s.connect(h).connect(g).connect(master);s.start(t)}
+  function loop(t0){
+    let t=t0;for(const [n,d] of M){bell(t,F[n],d*Q,.22);t+=d*Q}
+    const bars=(t-t0)/(4*Q);for(let i=0;i<bars;i++){const bt=t0+i*4*Q;bell(bt,F[BASS[i%BASS.length]]/2,2*Q,.12);bell(bt+2*Q,F[BASS[i%BASS.length]]/2*1.5,2*Q,.08);for(let k=0;k<8;k++)jingle(bt+k*Q/2)}
+    return t;
+  }
+  return{
+    play(){try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+      master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
+      let end=loop(ac.currentTime+.05);const m=master;
+      timer=setInterval(()=>{if(m!==master)return;if(end-ac.currentTime<2)end=loop(end)},500);
+    }catch(e){}},
+    stop(){clearInterval(timer);if(master&&ac){const m=master;m.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>m.disconnect(),800)}master=null}
+  };
+})();
+
 render();
+if(S.n>=16&&!S.done)askOpen();
 </script>
 </body>
 </html>
