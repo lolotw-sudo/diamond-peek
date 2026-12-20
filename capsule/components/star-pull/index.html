@@ -2847,6 +2847,9 @@ const CATALOG = STICKER_CATALOG.map(s => ({
   size: 3.18,
   rotOffset: 0.0,
 }));
+// 鑽石婚號：9 張命運卡貼紙（fate-*.webp），由外層頁面指定抽哪一張
+[['wind','大風吹',5],['left','全場左傳',2],['spin','順時針轉傳',2],['swL','跟左邊換',3],['swR','跟右邊換',3],['opp','跟對面換',3],['force','強制交換',4],['safe','安全鎖定',4],['hell','地獄鎖定',5]]
+  .forEach(([k, name, tier]) => CATALOG.push({id: 'fate-' + k, tier, name, line: '', kind: 'sticker', size: 3.0, rotOffset: 0.0}));
 const toyById = Object.fromEntries(CATALOG.map(t => [t.id, t]));
 const toyObjs = {};          // id -> THREE.Group (3D mesh or turntable proxy)
 const toyLoadProms = {};     // id -> Promise<THREE.Group>
@@ -3357,7 +3360,7 @@ async function reveal(toy, p){
     stars: n, id: toy.id, name: toy.name, tier: toy.tier, line: toy.line,
     isNew, collected: collected.size, total: CATALOG.length,
   });
-  $('hint').classList.add('show'); setTimeout(() => $('hint').classList.remove('show'), 2400);
+  try{ parent.postMessage({type:'gift:revealed', id: toy.id}, '*'); }catch(e){}
   $('again').focus({preventScroll:true});
 }
 
@@ -3522,7 +3525,7 @@ window.addEventListener('message', e => {
   if (e.data?.type === 'cc:pull'){
     const s = Math.max(1, Math.min(5, Number(e.data.stars) || 5));
     const btn = starBtns[s - 1];
-    if (btn && !busy){ window.__extPull = true; btn.click(); }
+    if (btn && !busy){ window.__extPull = true; const id = e.data.toy; if (id && toyById[id]) pull(s, btn, id); else btn.click(); }
   }
 });
 requestAnimationFrame(frame);
