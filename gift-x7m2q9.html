@@ -40,8 +40,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 
 /* 中間：一張大卡片 */
 main{min-height:0;padding:calc(var(--u)*1) calc(var(--u)*3) calc(var(--u)*1.6)}
-.stage{height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#fff;border:4px solid var(--ink);border-radius:32px;box-shadow:0 10px 0 var(--ink);overflow:hidden}
-.win{position:relative;min-height:0;min-width:0;border-right:4px solid var(--ink)}
+.stage{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 0fr;background:#fff;border:4px solid var(--ink);border-radius:32px;box-shadow:0 10px 0 var(--ink);overflow:hidden}
+.win{position:relative;min-height:0;min-width:0}
+.stage.open{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.stage.open .win{border-right:4px solid var(--ink)}
+.stage:not(.open) .panel{display:none}
 .win iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 .win .load{position:absolute;inset:auto 0 16px;margin:0;text-align:center;color:var(--ink2);font-family:var(--disp);font-size:clamp(14px,calc(var(--u)*1.6),20px)}
 .panel{position:relative;min-height:0;display:grid;place-items:center;padding:calc(var(--u)*2.4) calc(var(--u)*3);background:var(--cream);transition:background-color .4s}
@@ -115,8 +118,8 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
   body{height:auto;min-height:100dvh;overflow:auto;grid-template-rows:auto auto auto}
   header{flex-direction:column;align-items:flex-start;gap:10px;padding:16px 20px 8px}
   .ttl h1{font-size:clamp(26px,8.4vw,40px)}
-  .stage{grid-template-columns:1fr;grid-template-rows:min(108vw,58dvh) auto;height:auto}
-  .win{border-right:0;border-bottom:4px solid var(--ink)}
+  .stage,.stage.open{grid-template-columns:1fr;grid-template-rows:min(120vw,64dvh) auto;height:auto}
+  .stage.open .win{border-right:0;border-bottom:4px solid var(--ink)}
   .panel{padding:20px 18px 24px}
   .pull{font-size:clamp(34px,10vw,60px)}
   .info h2{font-size:clamp(34px,10vw,64px)}
@@ -134,16 +137,15 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
     <div class="eyebrow">鑽石婚號 · 12/25 聖誕夜</div>
     <h1 class="comic">交換禮物・<em>命運扭蛋</em></h1>
   </div>
-  <div class="prog" aria-live="polite"><b id="cnt">0 / 16</b><span id="cntSub">還剩 16 顆</span></div>
+  <div class="prog" aria-live="polite"><b id="cnt">0 / 16</b><span id="cntSub">第一顆一定是大風吹！</span></div>
 </header>
 
 <main><div class="stage" id="stage">
   <div class="win"><iframe id="mc" src="capsule/components/star-pull/index.html" title="命運扭蛋機" allow="autoplay"></iframe><p class="load" id="mLoad">扭蛋機準備中…</p></div>
   <div class="panel">
-    <div class="idle" id="idle">
-      <p class="kick" id="kick">第一顆一定是大風吹！</p>
+    <div class="idle" id="idle" hidden>
+      <p class="kick" id="kick"></p>
       <button class="pull" id="pull" type="button">轉扭蛋</button>
-      <p class="hint">按按鈕，或直接點扭蛋機上的星星</p>
     </div>
     <ol class="log" id="log" hidden aria-hidden="true"></ol>
     <section class="info" id="info" hidden aria-live="assertive">
@@ -220,11 +222,12 @@ for(let k=0;k<16;k++){const li=document.createElement('li');li.innerHTML=`<span>
 function render(){
   logEl.querySelectorAll('li').forEach((li,k)=>{const id=S.log[k];li.className=id?CARDS[id].k:'';li.querySelector('b').textContent=id?CARDS[id].n:'';if(id&&k===S.log.length-1)li.classList.add('last')});
   $('cnt').textContent=`${S.n} / 16`;
-  $('cntSub').textContent=S.n<16?`還剩 ${16-S.n} 顆`:'全部完成！';
+  $('cntSub').textContent=S.n===0?'第一顆一定是大風吹！':S.n<16?`輪到第 ${S.n+1} 位`:'全部完成！';
   $('kick').textContent=S.n===0?'第一顆一定是大風吹！':S.n<16?`輪到第 ${S.n+1} 位`:'全部轉完了，一起拆！';
   const wait=busy||(ready&&!idle);
   $('pull').disabled=wait||S.n>=16;
   $('pull').textContent=S.n>=16?'轉完了':wait?'扭蛋中…':'轉扭蛋';
+  toMachine({type:'gift:btn',text:$('pull').textContent,disabled:$('pull').disabled});
 }
 
 // 扭蛋機（iframe）：ready 之前或載入失敗，就直接翻卡
@@ -244,20 +247,22 @@ function reveal(inline){clearTimeout(safety);const id=pending;pending=null;if(!i
 function texts(id){const c=CARDS[id];return{c,nx:S.n>=16?'這是最後一張！做完後按「拆禮物」':(c.nx||''),ok:S.n>=16?'做完了':'做完了，換下一位'}}
 function showSide(id){const {c,nx,ok}=texts(id),el=$('info');
   el.className='info '+c.k;$('iTag').textContent=c.t;$('iName').textContent=c.n;$('iDo').textContent=c.d;$('iEx').textContent=c.e;$('iEx').hidden=!c.e;$('iNx').textContent=nx;$('iNx').hidden=!nx;$('iOk').textContent=ok;
-  $('idle').hidden=true;el.hidden=false;$('stage').className='stage '+c.k;$('iOk').focus({preventScroll:true});
+  $('idle').hidden=true;el.hidden=false;$('stage').className='stage open '+c.k;$('iOk').focus({preventScroll:true});
   if(matchMedia('(orientation: portrait)').matches)try{el.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
-$('iOk').onclick=()=>{$('info').hidden=true;$('idle').hidden=false;$('stage').className='stage';$('cOk').onclick()};
+$('iOk').onclick=()=>{$('info').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;$('cOk').onclick()};
 $('pull').onclick=draw;
 addEventListener('message',e=>{
   if(e.source!==mc.contentWindow)return;const t=e.data&&e.data.type;
-  if(t==='gift:ready'){ready=true;$('mLoad').hidden=true}
+  if(t==='gift:ready'){ready=true;$('mLoad').hidden=true;render()}
   else if(t==='gift:idle'){idle=true;render()}
   else if(t==='gift:want')draw();
   else if(t==='gift:open'){sfx('rattle-1');boomBuild()}
   else if(t==='gift:burst')boom(e.data.tier||3);
+  else if(t==='gift:opened')$('stage').classList.add('open');
   else if(t==='gift:revealed'){if(pending)cardSfx(pending);setTimeout(()=>reveal(true),300)}
 });
-setTimeout(()=>{if(!ready)$('mLoad').textContent='扭蛋機沒有載入，一樣可以按「轉扭蛋」直接抽卡'},20000);
+let fallback=false;const baseCls=()=>fallback?'stage open':'stage';
+setTimeout(()=>{if(!ready){fallback=true;$('mLoad').textContent='扭蛋機沒有載入，一樣可以按右邊的「轉扭蛋」直接抽卡';$('idle').hidden=false;$('stage').className=baseCls()}},20000);
 
 let lastFocus=null;
 function show(id){
@@ -291,7 +296,7 @@ $('fBack').onclick=()=>{clearTimeout(xmasT);$('final').hidden=true;stopConf();mu
 // 重新開始
 $('reset').onclick=()=>{$('askV').hidden=false;$('askNo').focus()};
 $('askNo').onclick=()=>{$('askV').hidden=true;$('reset').focus()};
-$('askYes').onclick=()=>{$('info').hidden=true;$('idle').hidden=false;$('stage').className='stage';S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
+$('askYes').onclick=()=>{$('info').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('askV').hidden)$('askNo').click()});
 
 // 雪
