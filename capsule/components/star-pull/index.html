@@ -3118,6 +3118,7 @@ const OPEN = {
     const T = TIERS[1];
     await wobble(0.12, 1.5, 420);
     await tween(120, e => capsule.scale.setScalar(CAPS * (1 - e * 0.14)), easeInCubic);
+    try{ parent.postMessage({type:'gift:burst', tier:current}, '*'); }catch(e){}
     doFlash(0.28, 280, '#d6f0ff'); shake = 0.06; punch = 0.14;
     spawnAnimeBurst({color: T.main, core: T.core, spikes: 12, maxScale: 2.35, dur: 420});
     spawnShockWave({color: T.main, core: '#ffffff', maxScale: 3.4, dur: 520, thick: 0.085});
@@ -3134,6 +3135,7 @@ const OPEN = {
     await wobble(0.19, 2, 460);
     suckSparks(16, {colors: T.fx, radius: 3.0, speed: 8.5, life: 0.26, size: 0.88});
     await tween(150, e => capsule.scale.setScalar(CAPS * (1 - e * 0.18)), easeInCubic);
+    try{ parent.postMessage({type:'gift:burst', tier:current}, '*'); }catch(e){}
     doFlash(0.46, 360, '#d8ffec'); shake = 0.12; punch = 0.26;
     spawnAnimeBurst({color: T.main, core: T.core, spikes: 14, maxScale: 3.6, dur: 480});
     spawnAnimeBurst({color: '#ffe878', core: '#ffffff', spikes: 10, maxScale: 2.6, dur: 380, delay: 45, rot: 0.5});
@@ -3168,6 +3170,8 @@ const OPEN = {
     }, lin);
     await doImpactFrame(T.main, 1);
     cu.a.value = 0;
+
+    try{ parent.postMessage({type:'gift:burst', tier:current}, '*'); }catch(e){}
 
     doFlash(0.76, 460, '#f3e5ff'); shake = 0.20; punch = 0.46;
     rayIn(3, 0.48); speedIn(3, 0.72, 140);
@@ -3228,6 +3232,7 @@ const OPEN = {
     cu.a.value = 0;
 
     // MASSIVE CRIMSON-AND-GOLD SAKUGA EXPLOSION!
+    try{ parent.postMessage({type:'gift:burst', tier:current}, '*'); }catch(e){}
     doFlash(0.95, 560, '#ffe8ea'); shake = 0.32; punch = 0.70;
     tween(460, e => { glow.material.opacity = 0.55 * (1 - e); glow.scale.setScalar(1.8 + e * 5.8); });
     rayIn(4, 0.70, 180); speedIn(4, 0.95, 100);
@@ -3293,6 +3298,7 @@ const OPEN = {
     cu.a.value = 0;
 
     // COLOSSAL PLATINUM / HOLOGRAPHIC SUPERNOVA SAKUGA DETONATION!
+    try{ parent.postMessage({type:'gift:burst', tier:current}, '*'); }catch(e){}
     doFlash(1.0, 760, '#ffffff'); shake = 0.42; punch = 0.95;
     tween(580, e => { glow.material.opacity = 0.68 * (1 - e); glow.scale.setScalar(2.0 + e * 7.2); }, easeOutCubic);
     rayIn(5, 0.90, 160); speedIn(5, 1.0, 90);

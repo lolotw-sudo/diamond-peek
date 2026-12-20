@@ -216,7 +216,7 @@ function draw(){
     pending=id;idle=false;sfx('crank-1');sfx('dispense-1',.5);
     toMachine({type:'cc:pull',stars:TIER[id],toy:'fate-'+id});
     clearTimeout(safety);safety=setTimeout(()=>{if(pending)reveal()},20000);
-  }else{sfx('crank-1');sfx('pop-'+TIER[id],.45);cardSfx(id,.7);setTimeout(()=>show(id),800)}
+  }else{sfx('crank-1');boom(TIER[id],.45);cardSfx(id,1.6);setTimeout(()=>show(id),1600)}
 }
 function reveal(inline){clearTimeout(safety);const id=pending;pending=null;if(!id)return;if(inline)showSide(id);else{cardSfx(id);show(id)}}
 function texts(id){const c=CARDS[id];return{c,nx:S.n>=16?'這是最後一張！做完後按「拆禮物」':(c.nx||''),ok:S.n>=16?'做完了':'做完了，換下一位'}}
@@ -231,7 +231,7 @@ addEventListener('message',e=>{
   else if(t==='gift:idle'){idle=true;render()}
   else if(t==='gift:want')draw();
   else if(t==='gift:open')sfx('rattle-1');
-  else if(t==='gift:opened')sfx('pop-'+(e.data.tier||3));
+  else if(t==='gift:burst')boom(e.data.tier||3);
   else if(t==='gift:revealed'){if(pending)cardSfx(pending);setTimeout(()=>reveal(true),300)}
 });
 setTimeout(()=>{if(!ready)$('mLoad').textContent='扭蛋機沒有載入，一樣可以按「轉扭蛋」直接抽卡'},20000);
@@ -340,14 +340,14 @@ function sfx(name,delay=0,o={}){try{unlockAudio();const ac=sfxAc;
 }catch(e){}}
 // 卡片出場音效（Capsule Club 擬真音效）：全場行動＝咻、交換＝夾子抓、鎖定＝封條啪；地獄鎖定再加一聲蓋子關上
 const CAT_SFX={move:'dz-file-swoosh',swap:'claw-grab',lock:'dz-seal-snap'};
-// 爆炸＋鞭炮：把真實錄音降調疊成「轟」，再撒一串高音的啵啵當鞭炮；卡越稀有鞭炮越多
+// 扭蛋爆開的過場（卡片出現之前）：把真實錄音降調疊成「轟」，再撒一串高音的啵啵當鞭炮；卡越稀有鞭炮越多
 function boom(tier,delay=0){
   sfx('pop-5',delay,{rate:.5,gain:1,lp:1800});sfx('dz-smoke-poof',delay,{rate:.6,gain:1});
   sfx('cup-land',delay+.02,{rate:.55,gain:1,lp:900});sfx('bumper',delay+.04,{rate:.5,gain:1,lp:700});
   const crack=['pop-1','dz-seal-snap','dz-lid-close','pop-4','pop-3'],n=4+tier*3;
   for(let k=0;k<n;k++)sfx(crack[k%crack.length],delay+.18+Math.random()*(.5+tier*.18),{rate:1.3+Math.random()*.9,gain:.55+Math.random()*.35});
 }
-function cardSfx(id,delay=0){boom(TIER[id],delay);sfx('toy-bounce',delay+.1);sfx(CAT_SFX[CARDS[id].k],delay+.25);if(id==='hell')sfx('dz-lid-close',delay+.6,{rate:.8,gain:1})}
+function cardSfx(id,delay=0){sfx('toy-bounce',delay);sfx(CAT_SFX[CARDS[id].k],delay+.12);if(id==='hell')sfx('dz-lid-close',delay+.45,{rate:.8,gain:1})}
 
 render();
 if(S.n>=16&&!S.done)askOpen();
