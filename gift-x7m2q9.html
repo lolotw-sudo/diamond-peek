@@ -8,96 +8,97 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@400;900&display=swap">
 <style>
-/* 漫畫風：白底、紫墨線、粉彩填色、硬陰影；按鈕跟扭蛋機同一套 3D 卡通質感 */
+/* 漫畫風：白底、紫墨線、粉彩填色、硬陰影；按鈕跟扭蛋機同一套 3D 卡通質感
+   版面以電腦／電視橫式為主：整個遊戲是一張大卡片，左邊扭蛋機（3D 命運卡也在這裡出現），右邊是按鈕和卡片說明，全部在一個畫面裡 */
 :root{
-  --ink:#3d2470;--ink2:#6B5A99;--cream:#FFF8EE;--butter:#FFE27A;--pink:#FF9BC8;--mint:#A8F0CF;--lilac:#CDB6FF;--sky:#99D6FF;--rose:#FF8FA3;
-  --move:#A8F0CF;--swap:#FFE27A;--lock:#FF9BB0;
+  --ink:#3d2470;--ink2:#6B5A99;--cream:#FFF8EE;--butter:#FFE27A;--pink:#FF9BC8;--mint:#A8F0CF;--lilac:#CDB6FF;--sky:#99D6FF;
+  --move:#A8F0CF;--swap:#FFE27A;--lock:#FF9BB0;--moveT:#E6FBF1;--swapT:#FFF6D1;--lockT:#FFE6EC;
   --disp:"Huninn","Noto Sans TC","PingFang TC",sans-serif;--sans:"Noto Sans TC","PingFang TC",sans-serif;--num:"Fredoka","Arial Rounded MT Bold",sans-serif;
   --pop:cubic-bezier(.2,.9,.25,1.25);
+  --u:min(1vw,1.7vh); /* 跟著寬或高比較小的那邊縮放，橫式小螢幕也塞得下 */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font-family:var(--sans);display:grid;grid-template-rows:auto 1fr auto;min-height:100dvh;overflow:hidden;
+body{margin:0;color:var(--ink);font-family:var(--sans);display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden;
   background-color:#fff;
   background-image:radial-gradient(circle,rgba(205,182,255,.35) 1.6px,transparent 1.8px),radial-gradient(circle,rgba(255,155,200,.22) 1.6px,transparent 1.8px);
   background-size:22px 22px,22px 22px;background-position:0 0,11px 11px}
 button{font:inherit;cursor:pointer;color:var(--ink)}
 :focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.comic,.stroke{-webkit-text-stroke:var(--sw,3px) var(--ink);paint-order:stroke fill;text-shadow:var(--sh,4px) var(--sh,4px) 0 var(--ink)}
 
-/* 漫畫字：墨線描邊＋錯位硬陰影 */
-.comic{-webkit-text-stroke:var(--sw,3px) var(--ink);paint-order:stroke fill;text-shadow:var(--sh,4px) var(--sh,4px) 0 var(--ink)}
-
-header{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(12px,2.4vh,26px) clamp(16px,3vw,48px) 6px}
-.ttl .eyebrow{display:inline-block;font-family:var(--disp);font-size:clamp(13px,1.5vw,19px);letter-spacing:.12em;background:var(--butter);border:3px solid var(--ink);border-radius:999px;padding:2px 14px;box-shadow:0 3px 0 var(--ink);transform:rotate(-2deg)}
-.ttl h1{margin:6px 0 0;font-family:var(--disp);font-weight:400;font-size:clamp(28px,4.6vw,64px);line-height:1.15;color:#fff;--sw:clamp(3px,.45vw,6px);--sh:clamp(3px,.45vw,6px)}
+/* 上方：標題＋進度，一行 */
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*.8)}
+.ttl{display:flex;align-items:center;gap:calc(var(--u)*1.6);flex-wrap:wrap}
+.ttl .eyebrow{font-family:var(--disp);font-size:clamp(12px,calc(var(--u)*1.5),20px);letter-spacing:.12em;background:var(--butter);border:3px solid var(--ink);border-radius:999px;padding:2px 14px;box-shadow:0 3px 0 var(--ink);transform:rotate(-2deg)}
+.ttl h1{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(24px,calc(var(--u)*4.4),64px);line-height:1.1;color:#fff;--sw:clamp(3px,calc(var(--u)*.45),6px);--sh:clamp(3px,calc(var(--u)*.45),6px)}
 .ttl h1 em{font-style:normal;color:var(--pink)}
-.prog{display:grid;justify-items:center;text-align:center;background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 7px 0 var(--ink);padding:6px 20px 8px;transform:rotate(2deg)}
-.prog b{font-family:var(--num);font-weight:700;font-size:clamp(34px,5vw,70px);line-height:1;color:var(--butter);--sw:clamp(3px,.4vw,5px);--sh:3px;-webkit-text-stroke:var(--sw) var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
-.prog span{font-family:var(--disp);font-size:clamp(14px,1.5vw,20px);color:var(--ink)}
+.prog{display:flex;align-items:baseline;gap:12px;background:#fff;border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:4px 18px 6px;transform:rotate(1.5deg);white-space:nowrap}
+.prog b{font-family:var(--num);font-weight:700;font-size:clamp(26px,calc(var(--u)*4.4),64px);line-height:1;color:var(--butter);-webkit-text-stroke:clamp(3px,calc(var(--u)*.4),5px) var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
+.prog span{font-family:var(--disp);font-size:clamp(14px,calc(var(--u)*1.6),22px)}
 
-main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(8px,1.6vh,18px) clamp(12px,3vw,48px);min-height:0}
-.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2.6vw,40px);width:min(100%,1500px);height:100%;align-items:stretch}
-.machine{position:relative;min-height:0;height:calc(100dvh - 236px);background:#fff;border:4px solid var(--ink);border-radius:30px;overflow:hidden;box-shadow:0 10px 0 var(--ink)}
-.machine iframe{display:block;width:100%;height:100%;border:0;background:#fff}
-.machine .load{position:absolute;inset:auto 0 16px;text-align:center;color:var(--ink2);font-family:var(--disp);font-size:clamp(14px,1.6vw,20px)}
-.side{display:grid;grid-template-rows:auto;align-content:center;gap:clamp(14px,2.2vh,26px);min-height:0}
+/* 中間：一張大卡片 */
+main{min-height:0;padding:calc(var(--u)*1) calc(var(--u)*3) calc(var(--u)*1.6)}
+.stage{height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#fff;border:4px solid var(--ink);border-radius:32px;box-shadow:0 10px 0 var(--ink);overflow:hidden}
+.win{position:relative;min-height:0;min-width:0;border-right:4px solid var(--ink)}
+.win iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.win .load{position:absolute;inset:auto 0 16px;margin:0;text-align:center;color:var(--ink2);font-family:var(--disp);font-size:clamp(14px,calc(var(--u)*1.6),20px)}
+.panel{position:relative;min-height:0;display:grid;place-items:center;padding:calc(var(--u)*2.4) calc(var(--u)*3);background:var(--cream);transition:background-color .4s}
+.stage.move .panel{background:var(--moveT)}.stage.swap .panel{background:var(--swapT)}.stage.lock .panel{background:var(--lockT)}
+
+/* 待機：大按鈕 */
+.idle{display:grid;justify-items:center;gap:calc(var(--u)*2.4);text-align:center;width:100%}
+.kick{margin:0;font-family:var(--disp);font-size:clamp(18px,calc(var(--u)*2.6),38px);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 22px;box-shadow:0 4px 0 var(--ink);transform:rotate(-2deg)}
+.hint{margin:0;color:var(--ink2);font-size:clamp(13px,calc(var(--u)*1.5),19px)}
 
 /* 扭蛋機風格 3D 按鈕 */
 .pull,.btn,.ghost{appearance:none;border:4px solid var(--ink);border-radius:999px;box-shadow:0 8px 0 var(--ink);transition:transform .12s,box-shadow .12s;font-family:var(--disp)}
 .pull:active,.btn:active,.ghost:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
-.pull{font-size:clamp(40px,6vw,96px);line-height:1;background:var(--pink);color:#fff;padding:.38em .6em;--sw:clamp(3px,.4vw,5px);--sh:3px;-webkit-text-stroke:var(--sw) var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);
+.pull{width:min(100%,560px);font-size:clamp(34px,calc(var(--u)*7),104px);line-height:1;background:var(--pink);color:#fff;padding:.36em .5em;-webkit-text-stroke:clamp(3px,calc(var(--u)*.45),6px) var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);
   background-image:linear-gradient(180deg,rgba(255,255,255,.55) 0 18%,transparent 18%)}
 .pull:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 0 var(--ink)}
-.pull:disabled{background:#EEE6FA;color:#fff;cursor:default;box-shadow:0 4px 0 var(--ink);transform:translateY(4px)}
-.btn{justify-self:center;background:var(--mint);font-size:clamp(18px,2.2vw,28px);padding:.42em 1.3em;background-image:linear-gradient(180deg,rgba(255,255,255,.6) 0 22%,transparent 22%)}
+.pull:disabled{background:#EEE6FA;cursor:default;box-shadow:0 4px 0 var(--ink);transform:translateY(4px)}
+.btn{justify-self:center;background:var(--mint);font-size:clamp(18px,calc(var(--u)*2.4),32px);padding:.4em 1.3em;background-image:linear-gradient(180deg,rgba(255,255,255,.6) 0 22%,transparent 22%)}
 .ghost{flex:none;white-space:nowrap;background:#fff;font-size:15px;padding:5px 16px;box-shadow:0 4px 0 var(--ink);border-width:3px}
 
-.log{list-style:none;margin:0;padding:6px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:8px;min-height:0}
-.log li{display:flex;align-items:center;gap:10px;min-height:0;padding:4px 14px;border-radius:16px;background:#fff;border:3px dashed #CFC4E8;font-family:var(--disp);font-size:clamp(14px,1.6vw,22px);color:#B5A9D6}
-.log li span{font-family:var(--num);font-weight:700;font-size:.85em;min-width:1.4em}
-.log li b{font-weight:400;color:var(--ink)}
-.log li.move,.log li.swap,.log li.lock{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink)}
-.log li.move{background:var(--move)}.log li.swap{background:var(--swap)}.log li.lock{background:var(--lock)}
-.log li.last{animation:jelly .6s var(--pop);box-shadow:0 4px 0 var(--ink),0 0 0 4px var(--sky)}
-@keyframes jelly{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:none}}
-
-/* 說明欄、命運卡（對話框風） */
-.info,.card{display:grid;align-content:center;gap:clamp(10px,2vh,20px);text-align:center;background:var(--cream);color:var(--ink);border:4px solid var(--ink);border-radius:30px;box-shadow:0 10px 0 var(--ink);padding:clamp(18px,3vh,40px) clamp(16px,2.4vw,36px)}
-.info{animation:slide .5s var(--pop)}
-@keyframes slide{0%{transform:translateX(50px) rotate(4deg);opacity:0}100%{transform:none;opacity:1}}
-.info .tag,.card .tag{justify-self:center;font-family:var(--disp);letter-spacing:.14em;color:var(--ink);padding:3px 18px;border:3px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);font-size:clamp(14px,1.6vw,22px);transform:rotate(-3deg)}
+/* 抽到卡：說明在同一張卡片的右半邊 */
+.info{display:grid;justify-items:center;align-content:center;gap:calc(var(--u)*1.8);text-align:center;width:100%;animation:slide .5s var(--pop)}
+@keyframes slide{0%{transform:translateX(40px) rotate(3deg);opacity:0}100%{transform:none;opacity:1}}
+.info .tag,.card .tag{font-family:var(--disp);letter-spacing:.14em;padding:3px 18px;border:3px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);font-size:clamp(14px,calc(var(--u)*1.8),24px);transform:rotate(-3deg)}
 .move .tag{background:var(--move)}.swap .tag{background:var(--swap)}.lock .tag{background:var(--lock)}
-.info h2,.card h2{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(40px,5.4vw,92px);line-height:1.1;color:#fff;--sw:clamp(3px,.45vw,6px);--sh:clamp(3px,.45vw,6px);-webkit-text-stroke:var(--sw) var(--ink);paint-order:stroke fill;text-shadow:var(--sh) var(--sh) 0 var(--ink)}
+.info h2,.card h2{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(36px,calc(var(--u)*6.4),104px);line-height:1.1;color:#fff;-webkit-text-stroke:clamp(3px,calc(var(--u)*.5),7px) var(--ink);paint-order:stroke fill;text-shadow:clamp(3px,calc(var(--u)*.5),7px) clamp(3px,calc(var(--u)*.5),7px) 0 var(--ink)}
 .move h2{color:var(--move)}.swap h2{color:var(--swap)}.lock h2{color:var(--lock)}
-.info p,.card p{margin:0;font-size:clamp(19px,2.2vw,32px);line-height:1.5;font-weight:900}
-.info .ex,.card .ex{font-size:clamp(15px,1.6vw,22px);font-weight:400;color:var(--ink2)}
-.info .nx,.card .nx{font-family:var(--disp);font-size:clamp(15px,1.6vw,22px);font-weight:400;color:#D0336B}
+.info p,.card p{margin:0;max-width:24em;font-size:clamp(18px,calc(var(--u)*2.6),38px);line-height:1.45;font-weight:900}
+.info .ex,.card .ex{font-size:clamp(14px,calc(var(--u)*1.8),24px);font-weight:400;color:var(--ink2)}
+.info .nx,.card .nx{font-family:var(--disp);font-size:clamp(15px,calc(var(--u)*1.9),26px);font-weight:400;color:#D0336B}
 
-footer{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px clamp(16px,3vw,48px) clamp(12px,2vh,22px);font-size:clamp(14px,1.4vw,19px);color:var(--ink2)}
+/* 下方：規則提醒＋重新開始 */
+footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 calc(var(--u)*3) calc(var(--u)*1.6);font-size:clamp(13px,calc(var(--u)*1.4),19px);color:var(--ink2)}
 footer p{margin:0;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:4px 14px}
 footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--butter) 55%)}
 
+/* 扭蛋機沒載入時的備用卡片 */
 .veil{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(61,36,112,.45);
   background-image:radial-gradient(circle,rgba(255,255,255,.35) 1.5px,transparent 1.7px);background-size:16px 16px}
-.card{width:min(92vw,820px);animation:pop .55s var(--pop)}
+.card{width:min(92vw,820px);display:grid;justify-items:center;gap:calc(var(--u)*1.8);text-align:center;background:var(--cream);border:4px solid var(--ink);border-radius:30px;box-shadow:0 10px 0 var(--ink);padding:calc(var(--u)*3);animation:pop .55s var(--pop)}
 @keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
 
 /* 3、2、1／一起拆／聖誕快樂：集中線背景 */
 .final{position:fixed;inset:0;z-index:6;display:grid;place-items:center;align-content:center;gap:22px;text-align:center;background:#fff;overflow:hidden}
 .final::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#fff 0 4deg,#F1EAFF 4deg 7deg,#fff 7deg 11deg,#FFE9F3 11deg 13deg);animation:spin 40s linear infinite;z-index:-1}
 @keyframes spin{to{transform:rotate(360deg)}}
-.final .n{font-family:var(--num);font-weight:700;font-size:min(44vh,56vw);line-height:1;color:var(--butter);--sw:clamp(5px,1vw,12px);--sh:clamp(6px,1.2vw,14px);-webkit-text-stroke:var(--sw) var(--ink);paint-order:stroke fill;text-shadow:var(--sh) var(--sh) 0 var(--ink)}
+.final .n{font-family:var(--num);font-weight:700;font-size:min(44vh,56vw);line-height:1;color:var(--butter);-webkit-text-stroke:clamp(5px,1vw,12px) var(--ink);paint-order:stroke fill;text-shadow:clamp(6px,1.2vw,14px) clamp(6px,1.2vw,14px) 0 var(--ink)}
 .final .n.go{font-family:var(--disp);font-weight:400;font-size:min(22vh,16vw);color:var(--pink)}
-.final .n.xmas{font-family:var(--disp);font-weight:400;font-size:min(24vh,17vw);color:#fff;animation:jelly .8s var(--pop),bob 1.6s 1s ease-in-out infinite;
+.final .n.xmas{font-family:var(--disp);font-weight:400;font-size:min(24vh,17vw);animation:jelly .8s var(--pop),bob 1.6s 1s ease-in-out infinite;
   background:linear-gradient(90deg,#FF6B8B,#FF9BC8 25%,#FFE27A 50%,#A8F0CF 75%,#99D6FF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;text-shadow:none;
-  filter:drop-shadow(0 0 0 var(--ink)) drop-shadow(clamp(3px,.5vw,6px) 0 0 var(--ink)) drop-shadow(clamp(-6px,-.5vw,-3px) 0 0 var(--ink)) drop-shadow(0 clamp(3px,.5vw,6px) 0 var(--ink)) drop-shadow(0 clamp(-6px,-.5vw,-3px) 0 var(--ink)) drop-shadow(clamp(6px,1vw,12px) clamp(6px,1vw,12px) 0 var(--ink))}
+  filter:drop-shadow(clamp(3px,.5vw,6px) 0 0 var(--ink)) drop-shadow(clamp(-6px,-.5vw,-3px) 0 0 var(--ink)) drop-shadow(0 clamp(3px,.5vw,6px) 0 var(--ink)) drop-shadow(0 clamp(-6px,-.5vw,-3px) 0 var(--ink)) drop-shadow(clamp(6px,1vw,12px) clamp(6px,1vw,12px) 0 var(--ink))}
+@keyframes jelly{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:none}}
 @keyframes bob{50%{transform:translateY(-12px) rotate(-2deg)}}
 .final .n.tick{animation:beat .9s ease-out}
 @keyframes beat{0%{transform:scale(1.7) rotate(-8deg);opacity:0}35%{opacity:1}100%{transform:none}}
 .final p{margin:0;font-family:var(--disp);font-size:clamp(20px,3vw,38px);background:#fff;border:4px solid var(--ink);border-radius:999px;padding:6px 26px;box-shadow:0 6px 0 var(--ink)}
 #confetti{position:fixed;inset:0;z-index:7;pointer-events:none}
-
 .btn.big{font-size:clamp(48px,9vw,128px);padding:.2em 1em;background:var(--pink);color:#fff;border-width:6px;box-shadow:0 12px 0 var(--ink);animation:pop .55s var(--pop),wiggle 1.4s .6s ease-in-out infinite;
   -webkit-text-stroke:clamp(3px,.5vw,6px) var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink)}
 @keyframes wiggle{0%,100%{rotate:0deg}25%{rotate:-3deg}75%{rotate:3deg}}
@@ -107,25 +108,23 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
 .ask .btn{font-size:19px;padding:8px 22px}
 .ask .btn.no{background:#fff}
 
-/* 手機直式：可捲動、扭蛋機在上，按鈕和紀錄在下 */
-@media (max-width:900px){
+/* 直式（手機、直立平板）：大卡片上下排，可以捲動 */
+@media (orientation:portrait){
+  :root{--u:1.6vw}
   html,body{height:auto}
-  body{overflow:auto;grid-template-rows:auto auto auto}
-  header{flex-direction:column;align-items:flex-start;gap:10px}
-  .ttl h1{font-size:clamp(26px,8.4vw,36px)}
-  .prog{grid-auto-flow:column;align-items:baseline;gap:10px;transform:rotate(-1deg)}
-  .prog b{font-size:clamp(30px,10vw,44px)}
-  .play{grid-template-columns:1fr;height:auto}
-  .machine{height:min(118vw,560px)}
-  .side{align-content:start}
-  .log{grid-auto-rows:auto}
-  .log li{padding:8px 12px}
-  main{padding-inline:22px}
-  header,footer{padding-inline:22px}
-  .log{gap:10px;padding:8px 4px}
-  footer{flex-direction:column;align-items:flex-start}
+  body{height:auto;min-height:100dvh;overflow:auto;grid-template-rows:auto auto auto}
+  header{flex-direction:column;align-items:flex-start;gap:10px;padding:16px 20px 8px}
+  .ttl h1{font-size:clamp(26px,8.4vw,40px)}
+  .stage{grid-template-columns:1fr;grid-template-rows:min(108vw,58dvh) auto;height:auto}
+  .win{border-right:0;border-bottom:4px solid var(--ink)}
+  .panel{padding:20px 18px 24px}
+  .pull{font-size:clamp(34px,10vw,60px)}
+  .info h2{font-size:clamp(34px,10vw,64px)}
+  .info p{font-size:clamp(18px,5vw,28px)}
+  main{padding:8px 20px 18px}
+  footer{flex-direction:column;align-items:flex-start;padding:0 20px 20px}
 }
-@media (prefers-reduced-motion:reduce){.card,.info,.final .n.tick,.final .n.xmas,.btn.big,.final::before,.log li.last{animation:none}}
+@media (prefers-reduced-motion:reduce){.card,.info,.final .n.tick,.final .n.xmas,.btn.big,.final::before{animation:none}}
 </style>
 </head>
 <body>
@@ -135,13 +134,17 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
     <div class="eyebrow">鑽石婚號 · 12/25 聖誕夜</div>
     <h1 class="comic">交換禮物・<em>命運扭蛋</em></h1>
   </div>
-  <div class="prog" aria-live="polite"><b id="cnt">0 / 16</b><span id="cntSub">第一顆一定是大風吹！</span></div>
+  <div class="prog" aria-live="polite"><b id="cnt">0 / 16</b><span id="cntSub">還剩 16 顆</span></div>
 </header>
 
-<main><div class="play">
-  <div class="machine"><iframe id="mc" src="capsule/components/star-pull/index.html" title="命運扭蛋機" allow="autoplay"></iframe><p class="load" id="mLoad">扭蛋機準備中…</p></div>
-  <div class="side">
-    <button class="pull" id="pull" type="button">轉扭蛋</button>
+<main><div class="stage" id="stage">
+  <div class="win"><iframe id="mc" src="capsule/components/star-pull/index.html" title="命運扭蛋機" allow="autoplay"></iframe><p class="load" id="mLoad">扭蛋機準備中…</p></div>
+  <div class="panel">
+    <div class="idle" id="idle">
+      <p class="kick" id="kick">第一顆一定是大風吹！</p>
+      <button class="pull" id="pull" type="button">轉扭蛋</button>
+      <p class="hint">按按鈕，或直接點扭蛋機上的星星</p>
+    </div>
     <ol class="log" id="log" hidden aria-hidden="true"></ol>
     <section class="info" id="info" hidden aria-live="assertive">
       <span class="tag" id="iTag"></span>
@@ -217,7 +220,8 @@ for(let k=0;k<16;k++){const li=document.createElement('li');li.innerHTML=`<span>
 function render(){
   logEl.querySelectorAll('li').forEach((li,k)=>{const id=S.log[k];li.className=id?CARDS[id].k:'';li.querySelector('b').textContent=id?CARDS[id].n:'';if(id&&k===S.log.length-1)li.classList.add('last')});
   $('cnt').textContent=`${S.n} / 16`;
-  $('cntSub').textContent=S.n===0?'第一顆一定是大風吹！':S.n<16?`還剩 ${16-S.n} 顆扭蛋`:'全部完成，一起拆！';
+  $('cntSub').textContent=S.n<16?`還剩 ${16-S.n} 顆`:'全部完成！';
+  $('kick').textContent=S.n===0?'第一顆一定是大風吹！':S.n<16?`輪到第 ${S.n+1} 位`:'全部轉完了，一起拆！';
   const wait=busy||(ready&&!idle);
   $('pull').disabled=wait||S.n>=16;
   $('pull').textContent=S.n>=16?'轉完了':wait?'扭蛋中…':'轉扭蛋';
@@ -240,8 +244,9 @@ function reveal(inline){clearTimeout(safety);const id=pending;pending=null;if(!i
 function texts(id){const c=CARDS[id];return{c,nx:S.n>=16?'這是最後一張！做完後按「拆禮物」':(c.nx||''),ok:S.n>=16?'做完了':'做完了，換下一位'}}
 function showSide(id){const {c,nx,ok}=texts(id),el=$('info');
   el.className='info '+c.k;$('iTag').textContent=c.t;$('iName').textContent=c.n;$('iDo').textContent=c.d;$('iEx').textContent=c.e;$('iEx').hidden=!c.e;$('iNx').textContent=nx;$('iNx').hidden=!nx;$('iOk').textContent=ok;
-  $('pull').hidden=true;$('log').hidden=true;el.hidden=false;$('iOk').focus({preventScroll:true});try{el.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
-$('iOk').onclick=()=>{$('info').hidden=true;$('pull').hidden=false;$('cOk').onclick()};
+  $('idle').hidden=true;el.hidden=false;$('stage').className='stage '+c.k;$('iOk').focus({preventScroll:true});
+  if(matchMedia('(orientation: portrait)').matches)try{el.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+$('iOk').onclick=()=>{$('info').hidden=true;$('idle').hidden=false;$('stage').className='stage';$('cOk').onclick()};
 $('pull').onclick=draw;
 addEventListener('message',e=>{
   if(e.source!==mc.contentWindow)return;const t=e.data&&e.data.type;
@@ -286,7 +291,7 @@ $('fBack').onclick=()=>{clearTimeout(xmasT);$('final').hidden=true;stopConf();mu
 // 重新開始
 $('reset').onclick=()=>{$('askV').hidden=false;$('askNo').focus()};
 $('askNo').onclick=()=>{$('askV').hidden=true;$('reset').focus()};
-$('askYes').onclick=()=>{$('info').hidden=true;$('pull').hidden=false;S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
+$('askYes').onclick=()=>{$('info').hidden=true;$('idle').hidden=false;$('stage').className='stage';S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('askV').hidden)$('askNo').click()});
 
 // 雪
