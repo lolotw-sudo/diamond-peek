@@ -45,7 +45,7 @@ main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(6
 .hole.open .cover{display:none}
 .hole.open .done{opacity:1}
 .done i{font-style:normal;font-size:clamp(20px,3vw,40px);line-height:1}
-.done b{font-size:clamp(12px,1.55vw,21px);line-height:1.25;color:var(--paper)}
+.done b{font-size:clamp(14px,1.9vw,26px);line-height:1.25;color:var(--paper)}
 .done small{font-family:var(--cond);font-size:clamp(10px,1vw,14px);color:var(--muted)}
 .hole.open.move{background:#0F3626}.hole.open.swap{background:#3B2C0B}.hole.open.lock{background:#4A0D0A}
 .hole.last{outline:4px solid var(--gold);outline-offset:-4px}
@@ -115,19 +115,18 @@ footer p b{color:var(--paper)}
 <main><div class="board" id="board" aria-label="戳戳樂，16 個洞"></div></main>
 
 <footer>
-  <p>🔒 鎖定的禮物貼貼紙，轉傳、交換都<b>跳過它</b>；要換的人被鎖定，就往同方向找下一個沒鎖定的人。</p>
+  <p>鎖定的禮物貼貼紙，轉傳、交換都<b>跳過它</b>；要換的人被鎖定，就往同方向找下一個沒鎖定的人。</p>
   <button class="ghost" id="reset" type="button">重新開始</button>
 </footer>
 
 <div class="veil" id="veil" hidden>
   <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cName">
     <span class="tag" id="cTag"></span>
-    <div class="ico" id="cIco" aria-hidden="true"></div>
     <h2 id="cName"></h2>
     <p id="cDo"></p>
     <p class="ex" id="cEx"></p>
     <p class="nx" id="cNx"></p>
-    <button class="btn" id="cOk" type="button">做完了，下一位 →</button>
+    <button class="btn" id="cOk" type="button">做完了，換下一位</button>
   </div>
 </div>
 
@@ -149,15 +148,15 @@ footer p b{color:var(--paper)}
 const $=id=>document.getElementById(id);
 const NEXT='下一位：順時針的下一個人（已經玩過的跳過）';
 const CARDS={
-  wind:{n:'大風吹',k:'move',t:'全場行動',i:'🌬️',d:'喊一句指令，全場照做！',e:'例如「大風吹，往右傳 3 個！」也可以喊往左傳幾格，或跟對面的人換。',nx:'之後從你開始，順時針輪流'},
-  left:{n:'全場左傳',k:'move',t:'全場行動',i:'⬅️',d:'沒鎖定的禮物，全部往左傳一格。',e:''},
-  spin:{n:'順時針轉傳',k:'move',t:'全場行動',i:'🔄',d:'你喊一個數字，沒鎖定的禮物全部順時針傳那麼多格！',e:'喊幾格都可以。'},
-  swL:{n:'跟左邊換',k:'swap',t:'交換',i:'👈',d:'跟你左邊的人交換禮物。',e:'他被鎖定了，就往左找下一個沒鎖定的人。'},
-  swR:{n:'跟右邊換',k:'swap',t:'交換',i:'👉',d:'跟你右邊的人交換禮物。',e:'他被鎖定了，就往右找下一個沒鎖定的人。'},
-  opp:{n:'跟對面換',k:'swap',t:'交換',i:'↔️',d:'跟你正對面的人交換禮物。',e:'他被鎖定了，就順時針找下一個沒鎖定的人。',nx:'換完由對面那個人接著玩，從他開始順時針繼續'},
-  force:{n:'強制交換',k:'swap',t:'交換',i:'💥',d:'指定任意兩個沒鎖定的人，他們的禮物強制互換！',e:'可以指定自己，也可以指定別人。'},
-  safe:{n:'安全鎖定',k:'lock',t:'鎖定',i:'🔒',d:'你手上這份禮物鎖定！',e:'貼上貼紙，之後誰都動不了它。'},
-  hell:{n:'地獄鎖定',k:'lock',t:'鎖定',i:'😈',d:'指定一個人，他手上那份立刻鎖定，跑不掉了！',e:'要指定還沒鎖定的人。幫他貼上貼紙。'},
+  wind:{n:'大風吹',k:'move',t:'全場行動',d:'喊一句指令，全場照做！',e:'例如「大風吹，往右傳 3 個！」也可以喊往左傳幾格，或跟對面的人換。',nx:'之後從你開始，順時針輪流'},
+  left:{n:'全場左傳',k:'move',t:'全場行動',d:'沒鎖定的禮物，全部往左傳一格。',e:''},
+  spin:{n:'順時針轉傳',k:'move',t:'全場行動',d:'你喊一個數字，沒鎖定的禮物全部順時針傳那麼多格！',e:'喊幾格都可以。'},
+  swL:{n:'跟左邊換',k:'swap',t:'交換',d:'跟你左邊的人交換禮物。',e:'他被鎖定了，就往左找下一個沒鎖定的人。'},
+  swR:{n:'跟右邊換',k:'swap',t:'交換',d:'跟你右邊的人交換禮物。',e:'他被鎖定了，就往右找下一個沒鎖定的人。'},
+  opp:{n:'跟對面換',k:'swap',t:'交換',d:'跟你正對面的人交換禮物。',e:'他被鎖定了，就順時針找下一個沒鎖定的人。',nx:'換完由對面那個人接著玩，從他開始順時針繼續'},
+  force:{n:'強制交換',k:'swap',t:'交換',d:'指定任意兩個沒鎖定的人，他們的禮物強制互換！',e:'可以指定自己，也可以指定別人。'},
+  safe:{n:'安全鎖定',k:'lock',t:'鎖定',d:'你手上這份禮物鎖定！',e:'貼上貼紙，之後誰都動不了它。'},
+  hell:{n:'地獄鎖定',k:'lock',t:'鎖定',d:'指定一個人，他手上那份立刻鎖定，跑不掉了！',e:'要指定還沒鎖定的人。幫他貼上貼紙。'},
 };
 // 第一張固定大風吹，其餘 15 張
 const REST=['left','spin','spin','spin','swL','swL','swR','swR','opp','force','force','force','safe','safe','hell'];
@@ -171,7 +170,7 @@ if(!S||!Array.isArray(S.deck)||typeof S.opened!=='object')S=fresh();
 const board=$('board');
 for(let h=0;h<16;h++){
   const b=document.createElement('button');b.type='button';b.className='hole';b.dataset.h=h;
-  b.innerHTML=`<span class="cover">${h+1}</span><span class="done"><i></i><b></b><small></small></span>`;
+  b.innerHTML=`<span class="cover">${h+1}</span><span class="done"><b></b><small></small></span>`;
   b.onclick=()=>poke(h);board.append(b);
 }
 function render(){
@@ -179,7 +178,7 @@ function render(){
   board.querySelectorAll('.hole').forEach(b=>{
     const o=S.opened[b.dataset.h];b.className='hole';b.disabled=!!o;
     b.setAttribute('aria-label',o?`${+b.dataset.h+1} 號洞：${CARDS[o[0]].n}`:`${+b.dataset.h+1} 號洞，還沒戳`);
-    if(o){const c=CARDS[o[0]];b.classList.add('open',c.k);b.querySelector('i').textContent=c.i;b.querySelector('b').textContent=c.n;b.querySelector('small').textContent='第 '+o[1]+' 位';if(o[1]>max){max=o[1];last=b.dataset.h}}
+    if(o){const c=CARDS[o[0]];b.classList.add('open',c.k);b.querySelector('b').textContent=c.n;b.querySelector('small').textContent='第 '+o[1]+' 位';if(o[1]>max){max=o[1];last=b.dataset.h}}
   });
   if(last>=0)board.querySelector(`[data-h="${last}"]`).classList.add('last');
   $('cnt').textContent=`${S.n} / 16`;
@@ -193,10 +192,10 @@ function poke(h){
 let lastFocus=null;
 function show(id){
   const c=CARDS[id],card=$('card');
-  card.className='card '+c.k;$('cTag').textContent=c.t;$('cIco').textContent=c.i;$('cName').textContent=c.n;
+  card.className='card '+c.k;$('cTag').textContent=c.t;$('cName').textContent=c.n;
   $('cDo').textContent=c.d;$('cEx').textContent=c.e;$('cEx').hidden=!c.e;
   $('cNx').textContent=S.n>=16?'這是最後一張！做完就一起拆禮物':(c.nx||NEXT);
-  $('cOk').textContent=S.n>=16?'做完了，倒數拆禮物！':'做完了，下一位 →';
+  $('cOk').textContent=S.n>=16?'做完了，倒數拆禮物！':'做完了，換下一位';
   lastFocus=document.activeElement;$('veil').hidden=false;void card.offsetWidth;card.style.animation='none';void card.offsetWidth;card.style.animation='';
   $('cOk').focus();
 }
@@ -208,7 +207,7 @@ function finale(){
   const seq=['3','2','1','一起拆！'];let i=0;
   (function step(){
     n.textContent=seq[i];n.className='n tick'+(i===3?' go':'');void n.offsetWidth;
-    if(i===3){$('fP').textContent='🎁 最後在你手上的，就是你的禮物！聖誕快樂 🎄';$('fBack').hidden=false;$('fBack').focus();confetti();return}
+    if(i===3){$('fP').textContent='最後在你手上的，就是你的禮物。聖誕快樂！';$('fBack').hidden=false;$('fBack').focus();confetti();return}
     i++;setTimeout(step,1000);
   })();
 }
