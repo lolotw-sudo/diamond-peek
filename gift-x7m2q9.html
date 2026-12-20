@@ -216,9 +216,9 @@ function draw(){
     pending=id;idle=false;sfx('crank-1');sfx('dispense-1',.5);
     toMachine({type:'cc:pull',stars:TIER[id],toy:'fate-'+id});
     clearTimeout(safety);safety=setTimeout(()=>{if(pending)reveal()},20000);
-  }else{pokeSfx(CARDS[id].k);setTimeout(()=>show(id),250)}
+  }else{sfx('crank-1');sfx('pop-'+TIER[id],.45);cardSfx(id,.7);setTimeout(()=>show(id),800)}
 }
-function reveal(inline){clearTimeout(safety);const id=pending;pending=null;if(!id)return;if(inline)showSide(id);else{chime(CARDS[id].k);show(id)}}
+function reveal(inline){clearTimeout(safety);const id=pending;pending=null;if(!id)return;if(inline)showSide(id);else{cardSfx(id);show(id)}}
 function texts(id){const c=CARDS[id];return{c,nx:S.n>=16?'這是最後一張！做完後按「拆禮物」':(c.nx||''),ok:S.n>=16?'做完了':'做完了，換下一位'}}
 function showSide(id){const {c,nx,ok}=texts(id),el=$('info');
   el.className='info '+c.k;$('iTag').textContent=c.t;$('iName').textContent=c.n;$('iDo').textContent=c.d;$('iEx').textContent=c.e;$('iEx').hidden=!c.e;$('iNx').textContent=nx;$('iNx').hidden=!nx;$('iOk').textContent=ok;
@@ -231,8 +231,8 @@ addEventListener('message',e=>{
   else if(t==='gift:idle'){idle=true;render()}
   else if(t==='gift:want')draw();
   else if(t==='gift:open')sfx('rattle-1');
-  else if(t==='gift:opened'){sfx('pop-'+(e.data.tier||3));if(pending)chime(CARDS[pending].k)}
-  else if(t==='gift:revealed')setTimeout(()=>reveal(true),300);
+  else if(t==='gift:opened')sfx('pop-'+(e.data.tier||3));
+  else if(t==='gift:revealed'){if(pending)cardSfx(pending);setTimeout(()=>reveal(true),300)}
 });
 setTimeout(()=>{if(!ready)$('mLoad').textContent='扭蛋機沒有載入，一樣可以按「轉扭蛋」直接抽卡'},20000);
 
@@ -256,6 +256,7 @@ function finale(){
   const seq=['3','2','1','一起拆！'];let i=0;
   (function step(){
     n.textContent=seq[i];n.className='n tick'+(i===3?' go':'');void n.offsetWidth;
+    if(i<3)sfx('dz-tick-'+(i+1));else{sfx('pop-5');sfx('dz-smoke-poof',.05)}
     if(i===3){$('fP').textContent='最後在你手上的，就是你的禮物。聖誕快樂！';$('fBack').hidden=false;$('fBack').focus();confetti();music.play();return}
     i++;setTimeout(step,1000);
   })();
@@ -324,33 +325,22 @@ const music=(()=>{
   };
 })();
 
-// 抽卡音效：（扭蛋機沒載入時）先「啪」一聲，再依卡片種類響一串鈴聲（全場行動往上、交換來回、鎖定往下）
 let sfxAc=null;const BUF={};
+// iPhone：網頁音效預設會被側邊靜音鍵擋掉；設成 playback 就會跟音樂一樣照常出聲
+function unmuteIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+unmuteIOS();
 function unlockAudio(){try{unmuteIOS();sfxAc=sfxAc||new (window.AudioContext||window.webkitAudioContext)();sfxAc.resume()}catch(e){}}
 function load(name){if(!sfxAc)return Promise.reject();if(!BUF[name])BUF[name]=fetch('capsule/sounds/'+name+'.wav').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>sfxAc.decodeAudioData(a,ok,no)));return BUF[name]}
 function sfx(name,delay=0){try{unlockAudio();const ac=sfxAc;
   load(name).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=.9;s.connect(g).connect(ac.destination);s.start(ac.currentTime+delay)}).catch(()=>{});
 }catch(e){}}
-// iPhone：網頁音效預設會被側邊靜音鍵擋掉；設成 playback 就會跟音樂一樣照常出聲
-function unmuteIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
-unmuteIOS();
-function chime(kind){pokeSfx(kind,true)}
-function pokeSfx(kind,onlyChime){try{
-  unmuteIOS();sfxAc=sfxAc||new (window.AudioContext||window.webkitAudioContext)();const ac=sfxAc;ac.resume();const t0=ac.currentTime+.02;
-  const n=Math.floor(ac.sampleRate*.12),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);
-  for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
-  const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.8;g.gain.value=.9;
-  if(!onlyChime){src.connect(bp).connect(g).connect(ac.destination);src.start(t0)}
-  const seq={move:[784,988,1175,1568],swap:[988,784,988,784],lock:[1175,988,784,587]}[kind]||[784,1175];
-  seq.forEach((f,i)=>{const t=t0+.12+i*.09;for(const [m,v] of [[1,.22],[2.01,.07]]){
-    const o=ac.createOscillator(),a=ac.createGain();o.type=m===1?'triangle':'sine';o.frequency.value=f*m;
-    a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+.5);
-    o.connect(a).connect(ac.destination);o.start(t);o.stop(t+.55)}});
-}catch(e){}}
+// 卡片出場音效（Capsule Club 擬真音效）：全場行動＝咻、交換＝夾子抓、鎖定＝封條啪；地獄鎖定再加一聲蓋子關上
+const CAT_SFX={move:'dz-file-swoosh',swap:'claw-grab',lock:'dz-seal-snap'};
+function cardSfx(id,delay=0){sfx('toy-bounce',delay);sfx(CAT_SFX[CARDS[id].k],delay+.12);if(id==='hell')sfx('dz-lid-close',delay+.45)}
 
 render();
 if(S.n>=16&&!S.done)askOpen();
-addEventListener('pointerdown',()=>{unlockAudio();['crank-1','dispense-1','rattle-1','pop-2','pop-3','pop-4','pop-5'].forEach(load)},{once:true});
+addEventListener('pointerdown',()=>{unlockAudio();['crank-1','dispense-1','rattle-1','pop-2','pop-3','pop-4','pop-5','toy-bounce','claw-grab','dz-file-swoosh','dz-seal-snap','dz-lid-close','dz-tick-1','dz-tick-2','dz-tick-3','dz-smoke-poof'].forEach(load)},{once:true});
 </script>
 </body>
 </html>
