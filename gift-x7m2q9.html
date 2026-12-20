@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>聖誕交換禮物・命運戳戳樂</title>
+<title>聖誕交換禮物・命運扭蛋</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&family=Oswald:wght@500;600&display=swap">
 <style>
@@ -32,23 +32,20 @@ header{position:relative;z-index:1;display:flex;align-items:flex-end;justify-con
 .prog span{font-family:var(--sans);font-size:clamp(14px,1.6vw,22px);color:var(--muted);font-weight:700}
 
 main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(6px,1.5vh,16px) clamp(12px,3vw,48px);min-height:0}
-.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,18px);
-  width:min(100%,calc((100dvh - 230px) * 1.25),980px);aspect-ratio:5/4;padding:clamp(10px,1.6vw,22px);
-  background:linear-gradient(#7A1D17,#5C1410);border-radius:14px;border:4px solid var(--gold);box-shadow:0 18px 60px rgba(0,0,0,.55),inset 0 0 0 3px #3A0C09}
-.hole{position:relative;border:0;border-radius:10px;padding:0;background:#2A0907;box-shadow:inset 0 4px 10px rgba(0,0,0,.7);overflow:hidden;min-height:0}
-.hole .cover{position:absolute;inset:6%;border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 35% 30%,#FFF8E6,var(--paper) 55%,#D9C9A3);color:var(--red);
-  font-family:var(--cond);font-weight:600;font-size:clamp(22px,3.6vw,52px);box-shadow:0 3px 0 #B8A57E;transition:transform .15s}
-.hole:not(:disabled):hover .cover{transform:scale(1.05)}
-.hole:disabled{cursor:default}
-.hole .done{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2px;padding:6px;text-align:center;opacity:0}
-.hole.open .cover{display:none}
-.hole.open .done{opacity:1}
-.done i{font-style:normal;font-size:clamp(20px,3vw,40px);line-height:1}
-.done b{font-size:clamp(14px,1.9vw,26px);line-height:1.25;color:var(--paper)}
-.done small{font-family:var(--cond);font-size:clamp(10px,1vw,14px);color:var(--muted)}
-.hole.open.move{background:#0F3626}.hole.open.swap{background:#3B2C0B}.hole.open.lock{background:#4A0D0A}
-.hole.last{outline:4px solid var(--gold);outline-offset:-4px}
+.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(14px,2.4vw,36px);width:min(100%,1500px);height:100%;align-items:stretch}
+.machine{position:relative;min-height:0;height:calc(100dvh - 230px);background:radial-gradient(circle at 50% 40%,#FFFDF6,var(--paper) 70%);border:5px solid var(--gold);border-radius:18px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+.machine iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+.machine .load{position:absolute;inset:auto 0 14px;text-align:center;color:#6A5E50;font-weight:700;font-size:clamp(14px,1.6vw,20px)}
+.side{display:grid;grid-template-rows:auto 1fr;gap:clamp(12px,2vh,24px);min-height:0}
+.pull{font-family:var(--serif);font-weight:900;font-size:clamp(34px,4.6vw,72px);line-height:1;color:#fff;background:var(--red);border:5px solid var(--gold);border-radius:18px;padding:.42em .6em;box-shadow:0 8px 0 #5C1410,0 0 40px rgba(255,181,71,.25);transition:transform .1s}
+.pull:active{transform:translateY(4px);box-shadow:0 4px 0 #5C1410}
+.pull:disabled{opacity:.45;cursor:default}
+.log{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:6px;min-height:0;counter-reset:n}
+.log li{display:flex;align-items:center;gap:10px;min-height:0;padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.04);border:1px dashed var(--line);font-size:clamp(14px,1.6vw,22px);color:var(--muted)}
+.log li span{font-family:var(--cond);font-size:.85em;min-width:1.6em;color:var(--muted)}
+.log li b{font-weight:900;color:var(--paper)}
+.log li.move{background:#0F3626;border:0}.log li.swap{background:#3B2C0B;border:0}.log li.lock{background:#4A0D0A;border:0}
+.log li.last{outline:3px solid var(--gold);outline-offset:-3px}
 
 footer{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px clamp(16px,3vw,48px) clamp(10px,2vh,22px);font-size:clamp(14px,1.5vw,20px);color:var(--muted)}
 footer p{margin:0}
@@ -86,17 +83,18 @@ footer p b{color:var(--paper)}
 .ask .btn{font-size:18px;padding:10px 24px}
 .ask .btn.no{background:#3A4360}
 /* 手機直式：可捲動、板子變正方形、標題縮小 */
-@media (max-width:700px){
+@media (max-width:900px){
+  html,body{height:auto}
   body{overflow:auto;grid-template-rows:auto auto auto}
   header{flex-direction:column;align-items:flex-start;gap:6px}
   .ttl h1{font-size:clamp(24px,8vw,34px)}
   .prog{text-align:left;display:flex;align-items:baseline;gap:10px}
   .prog b{display:inline;font-size:clamp(30px,10vw,44px)}
-  .board{width:100%;aspect-ratio:1}
-  .hole .cover{font-size:clamp(20px,7vw,34px)}
-  .done b{font-size:clamp(12px,3.6vw,16px)}
-  .done small{font-size:11px}
-  .done i{font-size:clamp(18px,6vw,28px)}
+  .play{grid-template-columns:1fr;height:auto}
+  .machine{height:min(118vw,560px)}
+  .log li{padding:8px 10px}
+  .side{grid-template-rows:auto auto}
+  .log{grid-auto-rows:auto}
   footer{flex-direction:column;align-items:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.card,.final .n.tick{animation:none}}
@@ -108,12 +106,18 @@ footer p b{color:var(--paper)}
 <header>
   <div class="ttl">
     <div class="eyebrow">鑽石婚號 · 12/25 聖誕夜</div>
-    <h1>交換禮物・<em>命運戳戳樂</em></h1>
+    <h1>交換禮物・<em>命運扭蛋</em></h1>
   </div>
-  <div class="prog" aria-live="polite"><b id="cnt">0 / 16</b><span id="cntSub">第一個戳的人：大風吹！</span></div>
+  <div class="prog" aria-live="polite"><b id="cnt">0 / 16</b><span id="cntSub">第一顆一定是大風吹！</span></div>
 </header>
 
-<main><div class="board" id="board" aria-label="戳戳樂，16 個洞"></div></main>
+<main><div class="play">
+  <div class="machine"><iframe id="mc" src="capsule/components/star-pull/index.html" title="命運扭蛋機" allow="autoplay"></iframe><p class="load" id="mLoad">扭蛋機準備中…</p></div>
+  <div class="side">
+    <button class="pull" id="pull" type="button">轉扭蛋</button>
+    <ol class="log" id="log" aria-label="已經轉出的命運卡"></ol>
+  </div>
+</div></main>
 
 <footer>
   <p>鎖定的禮物貼貼紙，轉傳、交換都<b>跳過它</b>；要換的人被鎖定，就往同方向找下一個沒鎖定的人。</p>
@@ -138,13 +142,13 @@ footer p b{color:var(--paper)}
 <div class="final" id="final" hidden>
   <div class="n" id="fN">3</div>
   <p id="fP">16 張命運卡全部完成！</p>
-  <button class="btn" id="fBack" type="button" hidden>回到戳戳樂</button>
+  <button class="btn" id="fBack" type="button" hidden>回到扭蛋機</button>
 </div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <div class="veil" id="askV" hidden>
   <div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="askP">
-    <p id="askP">要清空戳戳樂、重新開始嗎？</p>
+    <p id="askP">要清空扭蛋紀錄、重新開始嗎？</p>
     <div><button class="btn no" id="askNo" type="button">不要</button><button class="btn" id="askYes" type="button">重新開始</button></div>
   </div>
 </div>
@@ -164,35 +168,51 @@ const CARDS={
 };
 // 第一張固定大風吹，其餘 15 張
 const REST=['left','spin','spin','spin','swL','swL','swR','swR','opp','force','force','force','safe','safe','hell'];
-const KEY='xmasPoke-v1';
-let S; // {deck:[15], opened:{hole:[cardId,order]}, n}
-function fresh(){const d=REST.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return{deck:d,opened:{},n:0}}
+// 卡片在扭蛋機裡的稀有度（1–5 星），越刺激的卡開蛋特效越大
+const TIER={wind:5,left:2,spin:2,swL:3,swR:3,opp:3,force:4,safe:4,hell:5};
+const KEY='xmasGacha-v1';
+let S; // {deck:[15], log:[cardId...], n, done}
+function fresh(){const d=REST.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return{deck:d,log:[],n:0}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.deck)||typeof S.opened!=='object')S=fresh();
+if(!S||!Array.isArray(S.deck)||!Array.isArray(S.log))S=fresh();
 
-const board=$('board');
-for(let h=0;h<16;h++){
-  const b=document.createElement('button');b.type='button';b.className='hole';b.dataset.h=h;
-  b.innerHTML=`<span class="cover">${h+1}</span><span class="done"><b></b><small></small></span>`;
-  b.onclick=()=>poke(h);board.append(b);
-}
+const logEl=$('log');
+for(let k=0;k<16;k++){const li=document.createElement('li');li.innerHTML=`<span>${k+1}</span><b></b>`;logEl.append(li)}
 function render(){
-  let last=-1,max=0;
-  board.querySelectorAll('.hole').forEach(b=>{
-    const o=S.opened[b.dataset.h];b.className='hole';b.disabled=!!o;
-    b.setAttribute('aria-label',o?`${+b.dataset.h+1} 號洞：${CARDS[o[0]].n}`:`${+b.dataset.h+1} 號洞，還沒戳`);
-    if(o){const c=CARDS[o[0]];b.classList.add('open',c.k);b.querySelector('b').textContent=c.n;b.querySelector('small').textContent='第 '+o[1]+' 位';if(o[1]>max){max=o[1];last=b.dataset.h}}
-  });
-  if(last>=0)board.querySelector(`[data-h="${last}"]`).classList.add('last');
+  logEl.querySelectorAll('li').forEach((li,k)=>{const id=S.log[k];li.className=id?CARDS[id].k:'';li.querySelector('b').textContent=id?CARDS[id].n:'';if(id&&k===S.log.length-1)li.classList.add('last')});
   $('cnt').textContent=`${S.n} / 16`;
-  $('cntSub').textContent=S.n===0?'第一個戳的人：大風吹！':S.n<16?`還剩 ${16-S.n} 張命運卡`:'全部完成，一起拆！';
+  $('cntSub').textContent=S.n===0?'第一顆一定是大風吹！':S.n<16?`還剩 ${16-S.n} 顆扭蛋`:'全部完成，一起拆！';
+  const wait=busy||(ready&&!idle);
+  $('pull').disabled=wait||S.n>=16;
+  $('pull').textContent=S.n>=16?'轉完了':wait?'扭蛋中…':'轉扭蛋';
 }
-function poke(h){
-  if(S.opened[h]||S.n>=16)return;
+
+// 扭蛋機（iframe）：ready 之前或載入失敗，就直接翻卡
+const mc=$('mc');let ready=false,idle=true,busy=false,pending=null,safety=null;
+function toMachine(msg){try{mc.contentWindow.postMessage(msg,'*')}catch(e){}}
+function draw(){
+  if(busy||S.n>=16||(ready&&!idle))return;
   const id=S.n===0?'wind':S.deck[S.n-1];
-  S.n++;S.opened[h]=[id,S.n];save();render();pokeSfx(CARDS[id].k);show(id);
+  S.n++;S.log.push(id);save();busy=true;render();unlockAudio();
+  if(ready){
+    pending=id;idle=false;sfx('crank-1');sfx('dispense-1',.5);
+    toMachine({type:'cc:pull',stars:TIER[id]});
+    clearTimeout(safety);safety=setTimeout(()=>{if(pending)reveal()},20000);
+  }else{pokeSfx(CARDS[id].k);setTimeout(()=>show(id),250)}
 }
+function reveal(){clearTimeout(safety);const id=pending;pending=null;if(id){chime(CARDS[id].k);show(id)}}
+$('pull').onclick=draw;
+addEventListener('message',e=>{
+  if(e.source!==mc.contentWindow)return;const t=e.data&&e.data.type;
+  if(t==='gift:ready'){ready=true;$('mLoad').hidden=true}
+  else if(t==='gift:idle'){idle=true;render()}
+  else if(t==='gift:want')draw();
+  else if(t==='gift:open')sfx('rattle-1');
+  else if(t==='gift:opened'){sfx('pop-'+(e.data.tier||3));setTimeout(reveal,350)}
+});
+setTimeout(()=>{if(!ready)$('mLoad').textContent='扭蛋機沒有載入，一樣可以按「轉扭蛋」直接抽卡'},20000);
+
 let lastFocus=null;
 function show(id){
   const c=CARDS[id],card=$('card');
@@ -203,7 +223,7 @@ function show(id){
   lastFocus=document.activeElement;$('veil').hidden=false;void card.offsetWidth;card.style.animation='none';void card.offsetWidth;card.style.animation='';
   $('cOk').focus();
 }
-$('cOk').onclick=()=>{$('veil').hidden=true;if(S.n>=16)askOpen();else if(lastFocus)lastFocus.focus()};
+$('cOk').onclick=()=>{$('veil').hidden=true;busy=false;toMachine({type:'gift:reset'});render();if(S.n>=16)askOpen();else $('pull').focus()};
 function askOpen(){$('openV').hidden=false;$('openBtn').focus()}
 $('openBtn').onclick=()=>{$('openV').hidden=true;S.done=true;save();finale()};
 
@@ -222,7 +242,7 @@ $('fBack').onclick=()=>{$('final').hidden=true;stopConf();music.stop()};
 // 重新開始
 $('reset').onclick=()=>{$('askV').hidden=false;$('askNo').focus()};
 $('askNo').onclick=()=>{$('askV').hidden=true;$('reset').focus()};
-$('askYes').onclick=()=>{S=fresh();save();render();music.stop();$('askV').hidden=true;$('reset').focus()};
+$('askYes').onclick=()=>{S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('askV').hidden)$('askNo').click()});
 
 // 雪
@@ -281,17 +301,23 @@ const music=(()=>{
   };
 })();
 
-// 戳洞音效：先「啪」一聲戳破紙，再依卡片種類響一串鈴聲（全場行動往上、交換來回、鎖定往下）
-let sfxAc=null;
+// 抽卡音效：（扭蛋機沒載入時）先「啪」一聲，再依卡片種類響一串鈴聲（全場行動往上、交換來回、鎖定往下）
+let sfxAc=null;const BUF={};
+function unlockAudio(){try{unmuteIOS();sfxAc=sfxAc||new (window.AudioContext||window.webkitAudioContext)();sfxAc.resume()}catch(e){}}
+function load(name){if(!sfxAc)return Promise.reject();if(!BUF[name])BUF[name]=fetch('capsule/sounds/'+name+'.wav').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>sfxAc.decodeAudioData(a,ok,no)));return BUF[name]}
+function sfx(name,delay=0){try{unlockAudio();const ac=sfxAc;
+  load(name).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=.9;s.connect(g).connect(ac.destination);s.start(ac.currentTime+delay)}).catch(()=>{});
+}catch(e){}}
 // iPhone：網頁音效預設會被側邊靜音鍵擋掉；設成 playback 就會跟音樂一樣照常出聲
 function unmuteIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
 unmuteIOS();
-function pokeSfx(kind){try{
+function chime(kind){pokeSfx(kind,true)}
+function pokeSfx(kind,onlyChime){try{
   unmuteIOS();sfxAc=sfxAc||new (window.AudioContext||window.webkitAudioContext)();const ac=sfxAc;ac.resume();const t0=ac.currentTime+.02;
   const n=Math.floor(ac.sampleRate*.12),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);
   for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
   const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.8;g.gain.value=.9;
-  src.connect(bp).connect(g).connect(ac.destination);src.start(t0);
+  if(!onlyChime){src.connect(bp).connect(g).connect(ac.destination);src.start(t0)}
   const seq={move:[784,988,1175,1568],swap:[988,784,988,784],lock:[1175,988,784,587]}[kind]||[784,1175];
   seq.forEach((f,i)=>{const t=t0+.12+i*.09;for(const [m,v] of [[1,.22],[2.01,.07]]){
     const o=ac.createOscillator(),a=ac.createGain();o.type=m===1?'triangle':'sine';o.frequency.value=f*m;
@@ -301,6 +327,7 @@ function pokeSfx(kind){try{
 
 render();
 if(S.n>=16&&!S.done)askOpen();
+addEventListener('pointerdown',()=>{unlockAudio();['crank-1','dispense-1','rattle-1','pop-2','pop-3','pop-4','pop-5'].forEach(load)},{once:true});
 </script>
 </body>
 </html>
