@@ -146,9 +146,8 @@ footer p b{color:var(--paper)}
 
 <script>
 const $=id=>document.getElementById(id);
-const NEXT='下一位：順時針的下一個人（已經玩過的跳過）';
 const CARDS={
-  wind:{n:'大風吹',k:'move',t:'全場行動',d:'喊一句指令，全場照做！',e:'例如「大風吹，往右傳 3 個！」也可以喊往左傳幾格，或跟對面的人換。',nx:'之後從你開始，順時針輪流'},
+  wind:{n:'大風吹',k:'move',t:'全場行動',d:'喊一句指令，全場照做！',e:'例如「大風吹，往右傳 3 個！」也可以喊往左傳幾格，或跟對面的人換。'},
   left:{n:'全場左傳',k:'move',t:'全場行動',d:'沒鎖定的禮物，全部往左傳一格。',e:''},
   spin:{n:'順時針轉傳',k:'move',t:'全場行動',d:'你喊一個數字，沒鎖定的禮物全部順時針傳那麼多格！',e:'喊幾格都可以。'},
   swL:{n:'跟左邊換',k:'swap',t:'交換',d:'跟你左邊的人交換禮物。',e:'他被鎖定了，就往左找下一個沒鎖定的人。'},
@@ -194,7 +193,7 @@ function show(id){
   const c=CARDS[id],card=$('card');
   card.className='card '+c.k;$('cTag').textContent=c.t;$('cName').textContent=c.n;
   $('cDo').textContent=c.d;$('cEx').textContent=c.e;$('cEx').hidden=!c.e;
-  $('cNx').textContent=S.n>=16?'這是最後一張！做完就一起拆禮物':(c.nx||NEXT);
+  const nx=S.n>=16?'這是最後一張！做完就一起拆禮物':(c.nx||'');$('cNx').textContent=nx;$('cNx').hidden=!nx;
   $('cOk').textContent=S.n>=16?'做完了，倒數拆禮物！':'做完了，換下一位';
   lastFocus=document.activeElement;$('veil').hidden=false;void card.offsetWidth;card.style.animation='none';void card.offsetWidth;card.style.animation='';
   $('cOk').focus();
