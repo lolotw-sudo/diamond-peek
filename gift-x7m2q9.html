@@ -256,7 +256,7 @@ function finale(){
   const seq=['3','2','1','一起拆！'];let i=0;
   (function step(){
     n.textContent=seq[i];n.className='n tick'+(i===3?' go':'');void n.offsetWidth;
-    if(i<3)sfx('dz-tick-'+(i+1));else{sfx('pop-5');sfx('dz-smoke-poof',.05)}
+    if(i<3)sfx('dz-tick-'+(i+1));else boom(5)
     if(i===3){$('fP').textContent='最後在你手上的，就是你的禮物。聖誕快樂！';$('fBack').hidden=false;$('fBack').focus();confetti();music.play();return}
     i++;setTimeout(step,1000);
   })();
@@ -325,22 +325,33 @@ const music=(()=>{
   };
 })();
 
-let sfxAc=null;const BUF={};
+let sfxAc=null,sfxOut=null;const BUF={};
 // iPhone：網頁音效預設會被側邊靜音鍵擋掉；設成 playback 就會跟音樂一樣照常出聲
 function unmuteIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
 unmuteIOS();
-function unlockAudio(){try{unmuteIOS();sfxAc=sfxAc||new (window.AudioContext||window.webkitAudioContext)();sfxAc.resume()}catch(e){}}
+function unlockAudio(){try{unmuteIOS();if(!sfxAc){sfxAc=new (window.AudioContext||window.webkitAudioContext)();
+  // 音效總線：壓縮器避免爆炸聲疊太多破音
+  const c=sfxAc.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=8;c.ratio.value=8;c.attack.value=.002;c.release.value=.2;c.connect(sfxAc.destination);sfxOut=c}sfxAc.resume()}catch(e){}}
 function load(name){if(!sfxAc)return Promise.reject();if(!BUF[name])BUF[name]=fetch('capsule/sounds/'+name+'.wav').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>sfxAc.decodeAudioData(a,ok,no)));return BUF[name]}
-function sfx(name,delay=0){try{unlockAudio();const ac=sfxAc;
-  load(name).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=.9;s.connect(g).connect(ac.destination);s.start(ac.currentTime+delay)}).catch(()=>{});
+function sfx(name,delay=0,o={}){try{unlockAudio();const ac=sfxAc;
+  load(name).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.gain??.9;let out=s;
+    if(o.lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;out=out.connect(f)}
+    out.connect(g).connect(sfxOut);s.start(ac.currentTime+delay)}).catch(()=>{});
 }catch(e){}}
 // 卡片出場音效（Capsule Club 擬真音效）：全場行動＝咻、交換＝夾子抓、鎖定＝封條啪；地獄鎖定再加一聲蓋子關上
 const CAT_SFX={move:'dz-file-swoosh',swap:'claw-grab',lock:'dz-seal-snap'};
-function cardSfx(id,delay=0){sfx('toy-bounce',delay);sfx(CAT_SFX[CARDS[id].k],delay+.12);if(id==='hell')sfx('dz-lid-close',delay+.45)}
+// 爆炸＋鞭炮：把真實錄音降調疊成「轟」，再撒一串高音的啵啵當鞭炮；卡越稀有鞭炮越多
+function boom(tier,delay=0){
+  sfx('pop-5',delay,{rate:.5,gain:1,lp:1800});sfx('dz-smoke-poof',delay,{rate:.6,gain:1});
+  sfx('cup-land',delay+.02,{rate:.55,gain:1,lp:900});sfx('bumper',delay+.04,{rate:.5,gain:1,lp:700});
+  const crack=['pop-1','dz-seal-snap','dz-lid-close','pop-4','pop-3'],n=4+tier*3;
+  for(let k=0;k<n;k++)sfx(crack[k%crack.length],delay+.18+Math.random()*(.5+tier*.18),{rate:1.3+Math.random()*.9,gain:.55+Math.random()*.35});
+}
+function cardSfx(id,delay=0){boom(TIER[id],delay);sfx('toy-bounce',delay+.1);sfx(CAT_SFX[CARDS[id].k],delay+.25);if(id==='hell')sfx('dz-lid-close',delay+.6,{rate:.8,gain:1})}
 
 render();
 if(S.n>=16&&!S.done)askOpen();
-addEventListener('pointerdown',()=>{unlockAudio();['crank-1','dispense-1','rattle-1','pop-2','pop-3','pop-4','pop-5','toy-bounce','claw-grab','dz-file-swoosh','dz-seal-snap','dz-lid-close','dz-tick-1','dz-tick-2','dz-tick-3','dz-smoke-poof'].forEach(load)},{once:true});
+addEventListener('pointerdown',()=>{unlockAudio();['crank-1','dispense-1','rattle-1','pop-2','pop-3','pop-4','pop-5','toy-bounce','claw-grab','dz-file-swoosh','dz-seal-snap','dz-lid-close','dz-tick-1','dz-tick-2','dz-tick-3','dz-smoke-poof','cup-land','bumper','pop-1'].forEach(load)},{once:true});
 </script>
 </body>
 </html>
