@@ -178,6 +178,18 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .reel{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;list-style:none;margin:0;padding:0}
 .reel li{flex:none;width:44%;max-width:220px;scroll-snap-align:start}
 .seeall{color:var(--gold);font-weight:700}
+/* ── 聖誕交換禮物（一直顯示） ── */
+.xgift{padding-block:36px 8px;display:grid;gap:14px}
+.xgift h2{font-size:26px}
+.xgift ol{margin:0;padding-left:1.4em;display:grid;gap:8px}
+.xgift ol li::marker{color:var(--gold);font-family:var(--cond)}
+.xgift ol b{color:var(--gold)}
+.fate{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+.fate div{background:#05070D;border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+.fate h3{font-family:var(--sans);font-size:15px;color:var(--gold);margin-bottom:4px}
+.fate ul{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.7}
+.fate small{color:var(--muted)}
+.xgift .go{display:flex;justify-content:space-between;gap:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:900;font-size:19px;padding:12px 16px;border-radius:4px}
 .clap{display:block;margin:0 auto 10px;background:none;border:0;font-size:30px;cursor:pointer;line-height:1;opacity:.55;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -294,7 +306,6 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   <ul class="links" id="giftLinks" hidden>
     <li><a href="film.html">▶ 3D 影片：給爸媽的禮物<span>→</span></a></li>
     <li><a href="train-69cd6c6c.html">人生列車遊戲<span>→</span></a></li>
-    <li><a href="gift-x7m2q9.html">聖誕交換禮物・命運扭蛋<span>→</span></a></li>
     <li class="soon" data-mem>背心稱號（之後放上來）</li>
     <li class="soon" data-mem>▶ 活動紀念影片（LOLO 剪好就放上來）</li>
     <li data-mem><a href="#photos">全部的照片<span>→</span></a></li>
@@ -313,7 +324,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
         <li><time>12:15</time><span>水里・行水餐坊午餐<small>家庭合菜，翰毅和培元直接在餐廳等我們，到這一站全員 16 人到齊 · <a href="https://maps.google.com/?cid=9948719623786697331" target="_blank" rel="noopener">📍 地圖</a> · <a href="menu-xingshui.webp" target="_blank" rel="noopener">🍽 菜單</a></small></span></li>
         <li><time>14:00</time><span>水里蛇窯・手作體驗<small>全家一起捏陶，作品燒好再寄回家 · <a href="https://www.snakekiln.com.tw/" target="_blank" rel="noopener">園區網站</a></small></span></li>
         <li class="key"><time>16:00</time><span>抵達水里里山村（德川森態旅館）<small>入住 · <a href="https://www.youtube.com/shorts/15EI8Da_JJQ" target="_blank" rel="noopener">▶ 先看飯店影片</a> · <a href="rooms.html">🛏 房間配置</a></small></span></li>
-        <li class="key"><time>18:00</time><span>LaFois 時光・晚餐<small>水里的法式小餐館，整間包下來 · <a href="https://www.google.com/maps/place/La+fois%E6%99%82%E5%85%89%E6%AD%90%E6%B3%95%E7%A7%81%E5%BB%9A%E6%96%99%E7%90%86/@23.8153791,120.8508259,17z/data=!3m1!4b1!4m6!3m5!1s0x34692d0052e34ec9:0xf6cedee0651c8bf2!8m2!3d23.8153742!4d120.8534008!16s%2Fg%2F11ld9zrmyj" target="_blank" rel="noopener">📍 地圖</a></small></span></li>
+        <li class="key"><time>18:00</time><span>LaFois 時光・晚餐<small>水里的法式小餐館，整間包下來，晚餐時一起玩<a href="#xgTitle" data-jump>聖誕交換禮物</a> · <a href="https://www.google.com/maps/place/La+fois%E6%99%82%E5%85%89%E6%AD%90%E6%B3%95%E7%A7%81%E5%BB%9A%E6%96%99%E7%90%86/@23.8153791,120.8508259,17z/data=!3m1!4b1!4m6!3m5!1s0x34692d0052e34ec9:0xf6cedee0651c8bf2!8m2!3d23.8153742!4d120.8534008!16s%2Fg%2F11ld9zrmyj" target="_blank" rel="noopener">📍 地圖</a></small></span></li>
       </ol>
     </div>
     <div class="day">
@@ -328,6 +339,24 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     </div>
   </div>
   <p class="tt-note">本次採包車旅行，由 LOLO 導遊為大家服務。請大家帶著簡易行李、豐富零食、海量酒精以及一顆期待的心情，出去玩囉！</p>
+</section>
+
+<section class="xgift" data-v="home tt" aria-labelledby="xgTitle">
+  <h2 id="xgTitle">12/25 晚上：聖誕交換禮物</h2>
+  <p>今年不用搶，也不用不好意思，禮物最後歸誰，全看命運扭蛋！</p>
+  <ol>
+    <li>每個人帶一份自己準備的禮物，大家圍成一圈，<b>先不拆</b>。</li>
+    <li>輪流轉「命運扭蛋」，每人抽一張命運卡，把卡念出來，馬上照做。</li>
+    <li>第一顆一定是<b>大風吹</b>：抽到的人喊一句指令，全場照做，例如「大風吹，往右傳 3 個！」。之後從他開始，順時針輪流。</li>
+    <li>16 張卡全部做完，主持人喊 3、2、1，<b>一起拆</b>！最後在你手上的，就是你的禮物。</li>
+  </ol>
+  <div class="fate">
+    <div><h3>全場行動</h3><ul><li>大風吹 ×1</li><li>全場左傳 ×1<small>：沒鎖定的禮物往左傳一格</small></li><li>順時針轉傳 ×3<small>：你喊幾格就傳幾格</small></li></ul></div>
+    <div><h3>交換</h3><ul><li>跟左邊換 ×2、跟右邊換 ×2</li><li>跟對面換 ×1</li><li>強制交換 ×3<small>：指定任意兩個沒鎖定的人互換</small></li></ul></div>
+    <div><h3>鎖定</h3><ul><li>安全鎖定 ×2<small>：你手上這份，誰都動不了</small></li><li>地獄鎖定 ×1<small>：指定一個人，他那份立刻鎖死</small></li></ul></div>
+  </div>
+  <p class="muted">鎖定的禮物貼上貼紙，之後轉傳和交換都跳過它；要換的人被鎖定了，就往同方向找下一個沒鎖定的人。</p>
+  <a class="go" href="gift-x7m2q9.html">先去看看命運扭蛋機<span>→</span></a>
 </section>
 
 <section class="photos" id="reelSec" data-v="home" data-off aria-labelledby="reelTitle">
@@ -471,6 +500,8 @@ function loadPeek(){ // 待辦與流程放在 crew.js，進總召車廂才下載
   document.head.append(sc);
 }
 route();addEventListener('hashchange',route);
+// 時刻表裡的「聖誕交換禮物」：同一頁往下捲到玩法說明，不換分頁
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 
 // ── 倒數：2026-12-25 08:30 台灣時間（重慶南路上車）──
 const TARGET=new Date('2026-12-25T08:30:00+08:00').getTime(); // 第一班上車：08:30 重慶南路
