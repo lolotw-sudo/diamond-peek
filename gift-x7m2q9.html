@@ -20,7 +20,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font-family:var(--sans);display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden;
+body{margin:0;color:var(--ink);font-family:var(--sans);height:100dvh;overflow:hidden;
   background-color:#fff;
   background-image:radial-gradient(circle,rgba(205,182,255,.35) 1.6px,transparent 1.8px),radial-gradient(circle,rgba(255,155,200,.22) 1.6px,transparent 1.8px);
   background-size:22px 22px,22px 22px;background-position:0 0,11px 11px}
@@ -29,7 +29,7 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
 .comic,.stroke{-webkit-text-stroke:var(--sw,3px) var(--ink);paint-order:stroke fill;text-shadow:var(--sh,4px) var(--sh,4px) 0 var(--ink)}
 
 /* 上方：標題＋進度，一行 */
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*.8)}
+header{position:fixed;top:0;left:0;right:0;z-index:3;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*.8)}
 .ttl{display:flex;align-items:center;gap:calc(var(--u)*1.6);flex-wrap:wrap}
 .ttl .eyebrow{font-family:var(--disp);font-size:clamp(12px,calc(var(--u)*1.5),20px);letter-spacing:.12em;background:var(--butter);border:3px solid var(--ink);border-radius:999px;padding:2px 14px;box-shadow:0 3px 0 var(--ink);transform:rotate(-2deg)}
 .ttl h1{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(24px,calc(var(--u)*4.4),64px);line-height:1.1;color:#fff;--sw:clamp(3px,calc(var(--u)*.45),6px);--sh:clamp(3px,calc(var(--u)*.45),6px)}
@@ -39,13 +39,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .prog span{font-family:var(--disp);font-size:clamp(14px,calc(var(--u)*1.6),22px)}
 
 /* 中間：一張大卡片 */
-main{min-height:0;padding:calc(var(--u)*1) calc(var(--u)*3) calc(var(--u)*1.6)}
-.stage{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 0fr;background:#fff;border:4px solid var(--ink);border-radius:32px;box-shadow:0 10px 0 var(--ink);overflow:hidden}
+header>*{pointer-events:auto}
+.ttl{transition:opacity .4s}
+body.playing .ttl{opacity:0}
+/* 扭蛋機和命運卡鋪滿整個畫面，沒有外框 */
+main{position:fixed;inset:0;padding:0}
+.stage{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 0fr;background:transparent;overflow:hidden}
 .win{position:relative;min-height:0;min-width:0}
 .stage.open{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .stage.open .win{border-right:4px solid var(--ink)}
 .stage:not(.open) .panel{display:none}
-.win iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.win iframe{display:block;width:100%;height:100%;border:0;background:transparent}
 .say{position:absolute;left:0;right:0;bottom:clamp(14px,5.5vh,56px);display:grid;justify-items:center;gap:clamp(8px,1.4vh,14px);padding:0 5%;text-align:center;cursor:pointer;animation:rise .5s var(--pop)}
 .say:focus{outline:none}
 @keyframes rise{0%{transform:translateY(30px);opacity:0}100%{transform:none;opacity:1}}
@@ -83,7 +87,7 @@ main{min-height:0;padding:calc(var(--u)*1) calc(var(--u)*3) calc(var(--u)*1.6)}
 .info .nx,.card .nx{font-family:var(--disp);font-size:clamp(15px,calc(var(--u)*1.9),26px);font-weight:400;color:#D0336B}
 
 /* 下方：規則提醒＋重新開始 */
-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 calc(var(--u)*3) calc(var(--u)*1.6);font-size:clamp(13px,calc(var(--u)*1.4),19px);color:var(--ink2)}
+footer{position:fixed;right:calc(var(--u)*2.4);bottom:calc(var(--u)*2.4);z-index:3}
 footer p{margin:0;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:4px 14px}
 footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--butter) 55%)}
 
@@ -120,20 +124,13 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
 /* 直式（手機、直立平板）：大卡片上下排，可以捲動 */
 @media (orientation:portrait){
   :root{--u:1.6vw}
-  html,body{height:auto}
-  body{height:auto;min-height:100dvh;overflow:auto;grid-template-rows:auto auto auto}
-  header{flex-direction:column;align-items:flex-start;gap:10px;padding:16px 20px 8px}
-  .ttl h1{font-size:clamp(26px,8.4vw,40px)}
-  .stage,.stage.open{grid-template-columns:1fr;grid-template-rows:min(120vw,64dvh) auto;height:auto}
-  .stage.open .win{border-right:0;border-bottom:4px solid var(--ink)}
-  .panel{padding:20px 18px 24px}
-  .pull{font-size:clamp(34px,10vw,60px)}
-  .info h2{font-size:clamp(34px,10vw,64px)}
-  .info p{font-size:clamp(18px,5vw,28px)}
-  main{padding:8px 20px 18px}
-  .say{bottom:12px}
-  .say p{font-size:clamp(18px,5vw,26px)}
-  footer{flex-direction:column;align-items:flex-start;padding:0 20px 20px}
+  header{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 16px}
+  .ttl h1{font-size:clamp(24px,8vw,38px)}
+  .prog b{font-size:clamp(26px,8vw,40px)}
+  .stage.open{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  .say{bottom:calc(var(--u)*10)}
+  .say p{font-size:clamp(18px,5.4vw,28px)}
+  footer{right:14px;bottom:14px}
 }
 @media (prefers-reduced-motion:reduce){.card,.info,.final .n.tick,.final .n.xmas,.btn.big,.final::before{animation:none}}
 </style>
@@ -169,7 +166,6 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
 </div></main>
 
 <footer>
-  <p>鎖定的禮物貼貼紙，轉傳、交換都<b>跳過它</b>；要換的人被鎖定，就往同方向找下一個沒鎖定的人。</p>
   <button class="ghost" id="reset" type="button">重新開始</button>
 </footer>
 
@@ -258,7 +254,7 @@ let shown=false;
 function showSide(id){const c=CARDS[id];
   $('sDo').textContent=c.d;$('sTap').textContent=S.n>=16?'點一下卡片，準備拆禮物':'點一下卡片，換下一位';
   const say=$('say');say.hidden=false;say.style.animation='none';void say.offsetWidth;say.style.animation='';shown=true;say.focus({preventScroll:true})}
-function next(){if(!shown)return;shown=false;$('say').hidden=true;$('cOk').onclick()}
+function next(){if(!shown)return;shown=false;$('say').hidden=true;document.body.classList.remove('playing');$('cOk').onclick()}
 $('say').onclick=next;
 addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(!$('veil').hidden||!$('askV').hidden||!$('final').hidden||!$('openV').hidden)return;e.preventDefault();if(shown)next();else draw()});
 $('iOk').onclick=()=>{$('info').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;$('cOk').onclick()};
@@ -268,10 +264,10 @@ addEventListener('message',e=>{
   if(t==='gift:ready'){ready=true;$('mLoad').hidden=true;render()}
   else if(t==='gift:idle'){idle=true;render()}
   else if(t==='gift:want')draw();
-  else if(t==='gift:open'){sfx('rattle-1');boomBuild()}
+  else if(t==='gift:open'){sfx('rattle-1');boomBuild();document.body.classList.add('playing')}
   else if(t==='gift:burst')boom(e.data.tier||3);
   else if(t==='gift:next')next();
-  else if(t==='gift:revealed'){if(pending)cardSfx(pending);setTimeout(()=>reveal(true),300)}
+  else if(t==='gift:revealed'){document.body.classList.add('playing');if(pending)cardSfx(pending);setTimeout(()=>reveal(true),300)}
 });
 let fallback=false;const baseCls=()=>fallback?'stage open':'stage';
 setTimeout(()=>{if(!ready){fallback=true;$('mLoad').textContent='扭蛋機沒有載入，一樣可以按右邊的「轉扭蛋」直接抽卡';$('idle').hidden=false;$('stage').className=baseCls()}},20000);
@@ -308,7 +304,7 @@ $('fBack').onclick=()=>{clearTimeout(xmasT);$('final').hidden=true;stopConf();mu
 // 重新開始
 $('reset').onclick=()=>{$('askV').hidden=false;$('askNo').focus()};
 $('askNo').onclick=()=>{$('askV').hidden=true;$('reset').focus()};
-$('askYes').onclick=()=>{$('info').hidden=true;shown=false;$('say').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
+$('askYes').onclick=()=>{$('info').hidden=true;shown=false;document.body.classList.remove('playing');$('say').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('askV').hidden)$('askNo').click()});
 
 // 雪

@@ -71,9 +71,9 @@
   html.grid-mode .again{font-size:13.5px;padding:7px 18px;border-width:2.5px;box-shadow:0 3.5px 0 var(--ink)}
   #stars,.coll-dock,#hint,#result,#sub{display:none!important}
   /* 鑽石婚號：扭蛋機置中，「轉扭蛋」按鈕放在扭蛋機正下方的影子位置 */
-  .app{padding:10px 16px}
-  .stage-wrap{width:min(560px,100%)}
-  .mcanvas{height:max(200px,calc(100vh - clamp(56px,11vh,110px)));min-height:0;cursor:pointer}
+  .app{padding:clamp(64px,13vh,130px) 16px 10px;background:transparent}
+  .stage-wrap{width:min(1100px,100%)}
+  .mcanvas{height:max(220px,calc(100vh - clamp(64px,13vh,130px) - clamp(40px,8vh,80px)));min-height:0;cursor:pointer}
   .gtip{position:relative;z-index:1;margin:calc(-1 * clamp(14px,5vh,48px)) 0 0;font-family:Huninn,"Noto Sans TC",sans-serif;font-size:clamp(14px,3vh,24px);color:var(--ink);
     background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 18px;box-shadow:0 3px 0 var(--ink);pointer-events:none;animation:gblink 1.6s ease-in-out infinite;transition:opacity .3s}
   @keyframes gblink{50%{opacity:.5}}
