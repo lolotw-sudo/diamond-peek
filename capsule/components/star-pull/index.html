@@ -73,16 +73,11 @@
   /* 鑽石婚號：扭蛋機置中，「轉扭蛋」按鈕放在扭蛋機正下方的影子位置 */
   .app{padding:10px 16px}
   .stage-wrap{width:min(560px,100%)}
-  .mcanvas{height:max(200px,calc(100vh - clamp(96px,22vh,200px)));min-height:0}
-  .gpull{appearance:none;position:relative;z-index:1;margin-top:calc(-1 * clamp(18px,7vh,64px));font-family:Huninn,"Noto Sans TC",sans-serif;
-    font-size:clamp(28px,8.5vh,84px);line-height:1;color:#fff;background:#FF9BC8;padding:.32em 1.1em;border:4px solid var(--ink);border-radius:999px;
-    box-shadow:0 8px 0 var(--ink);cursor:pointer;-webkit-text-stroke:clamp(3px,.7vh,6px) var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);
-    background-image:linear-gradient(180deg,rgba(255,255,255,.55) 0 18%,transparent 18%);transition:transform .12s,box-shadow .12s,opacity .3s}
-  .gpull:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 0 var(--ink)}
-  .gpull:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
-  .gpull:disabled{background:#EEE6FA;cursor:default;box-shadow:0 4px 0 var(--ink);transform:translateY(4px)}
-  .gpull:focus-visible{outline:4px solid #99D6FF;outline-offset:4px}
-  .app.recede .gpull{opacity:0}
+  .mcanvas{height:max(200px,calc(100vh - clamp(56px,11vh,110px)));min-height:0;cursor:pointer}
+  .gtip{position:relative;z-index:1;margin:calc(-1 * clamp(14px,5vh,48px)) 0 0;font-family:Huninn,"Noto Sans TC",sans-serif;font-size:clamp(14px,3vh,24px);color:var(--ink);
+    background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 18px;box-shadow:0 3px 0 var(--ink);pointer-events:none;animation:gblink 1.6s ease-in-out infinite;transition:opacity .3s}
+  @keyframes gblink{50%{opacity:.5}}
+  .app.recede .gtip{opacity:0}
 </style>
 </head>
 <body>
@@ -91,7 +86,7 @@
     <div class="mstage">
       <canvas id="mc" class="mcanvas" aria-hidden="true"></canvas>
     </div>
-    <button class="gpull" id="giftPull" type="button">轉扭蛋</button>
+    <p class="gtip" id="giftTip">點扭蛋機，轉一顆！</p>
     <p class="sr" id="sub">Loading toys…</p>
     <div class="stars sr locked" id="stars" role="group" aria-label="How'd we do? Rate your order"></div>
   </section>
@@ -2127,7 +2122,8 @@ mc.addEventListener('pointermove', e => {
   if (busy) return; const n = pickStar(e); if (n !== hoverN){ hoverN = n; paint(n); mc.classList.toggle('hot', !!n); }
 });
 mc.addEventListener('pointerleave', () => { tiltX = tiltY = 0; if (!busy){ hoverN = 0; paint(0); mc.classList.remove('hot'); } });
-mc.addEventListener('click', e => { const n = pickStar(e); if (n) pull(n, starBtns[n-1]); });
+// 鑽石婚號：點扭蛋機任何地方都能轉一顆（抽哪張卡由外層頁面決定）
+mc.addEventListener('click', () => { if (busy) return; try{ parent.postMessage({type:'gift:want'}, '*'); }catch(e){} });
 
 let rattle = 0, thunk = 0, mT = 0;
 function pressStar(n){ starMeshes[n-1].userData.press = 1; rattle = 1; thunk = 1; mechBoost = 1; }
@@ -3605,9 +3601,8 @@ probeAvailableToys().then(async () => {
   window.__ready = availableIds.size;
   try{ parent.postMessage({type:'gift:ready'}, '*'); }catch(e){}
 });
-$('giftPull').addEventListener('click', () => { if (!busy) try{ parent.postMessage({type:'gift:want'}, '*'); }catch(e){} });
 window.addEventListener('message', e => {
-  if (e.data?.type === 'gift:btn'){ const b = $('giftPull'); b.textContent = e.data.text; b.disabled = !!e.data.disabled; return; }
+  if (e.data?.type === 'gift:btn'){ const t = $('giftTip'); t.textContent = e.data.disabled ? (e.data.text === '轉完了' ? '全部轉完了！' : '扭蛋中…') : '點扭蛋機，轉一顆！'; return; }
   if (e.data?.type !== 'gift:reset') return;
   const idle = () => { if (busy) return setTimeout(idle, 150); try{ parent.postMessage({type:'gift:idle'}, '*'); }catch(e){} };
   const tryAgain = () => { if (busy) return setTimeout(tryAgain, 150); if (currentObj && result.classList.contains('show')) $('again').click(); setTimeout(idle, 60); };

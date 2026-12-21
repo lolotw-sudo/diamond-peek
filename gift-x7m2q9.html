@@ -260,7 +260,7 @@ function showSide(id){const c=CARDS[id];
   const say=$('say');say.hidden=false;say.style.animation='none';void say.offsetWidth;say.style.animation='';shown=true;say.focus({preventScroll:true})}
 function next(){if(!shown)return;shown=false;$('say').hidden=true;$('cOk').onclick()}
 $('say').onclick=next;
-addEventListener('keydown',e=>{if(shown&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next()}});
+addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(!$('veil').hidden||!$('askV').hidden||!$('final').hidden||!$('openV').hidden)return;e.preventDefault();if(shown)next();else draw()});
 $('iOk').onclick=()=>{$('info').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;$('cOk').onclick()};
 $('pull').onclick=draw;
 addEventListener('message',e=>{
