@@ -209,6 +209,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .oMenu small,.oStat small{display:block;color:var(--muted);font-size:14px;line-height:1.5}
 .oMenu em{font-style:normal;color:var(--gold);font-size:15px}
 .order .status{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--night);padding:6px 2px;min-height:2.4em;font-size:15px}
+.oMenu img{display:block;width:100%;max-width:600px;height:auto;margin:0 auto;border-radius:4px}
 .oMenu li.fixed{padding:8px 2px 8px 18px;font-size:18px}
 .oMenu fieldset{margin:0 0 10px 36px;padding:4px 12px 8px;border:1px solid var(--line);border-radius:4px;background:var(--night2)}
 .oMenu legend{color:var(--gold);font-size:15px;font-weight:700;padding:0 4px}
@@ -869,6 +870,6 @@ $('phForm').addEventListener('submit',async e=>{
 // 列車進站（進到畫面時才開進來）
 requestAnimationFrame(()=>requestAnimationFrame(()=>$('train').classList.add('in')));
 </script>
-<script src="order.js?v=5"></script>
+<script src="order.js?v=6"></script>
 </body>
 </html>

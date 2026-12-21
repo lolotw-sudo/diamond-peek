@@ -1,8 +1,8 @@
 // 預先點餐：菜單＋統計。要改菜單只改 MENUS：一行一道「菜名｜價格」（沒有價格就只寫菜名），菜名前加 👍＝店家推薦
 // 菜名就是統計的代號：開始點餐後改「菜名」，那道菜的票會歸零（改價格、換順序沒關係）
-// 第三欄（main、soup…）＝同名的這幾類，每人只能選一個；第四欄＝勾了之後要接著選的子項目。cats 留空＝顯示「菜單還沒來」；done:true＝已定案，只給看、不能勾
+// 第三欄（main、soup…）＝同名的這幾類，每人只能選一個；第四欄＝勾了之後要接著選的子項目。cats 留空＝顯示「菜單還沒來」；done:true＝已定案，只給看、不能勾；img＝用菜單圖代替清單（cats 仍要寫對，給報讀軟體念）
 const MENUS=[
-{id:'x',tab:'12/25 中午',name:'行水餐坊',done:true,note:'菜單已經定案，這餐不用點。16 人坐兩桌，每桌都是這些菜。12/25 晚上和 12/26 中午還要請你點，請按上面的按鈕。',cats:[
+{id:'x',tab:'12/25 中午',name:'行水餐坊',done:true,img:'menu-1225-lunch.webp',note:'16 人分兩桌，孫子輩 7 人一桌，長輩 9 人一桌。兩桌菜色、菜量相同。',cats:[
 ['蔬菜、蛋、豆腐',`季節鮮時蔬
 清炒綠絲瓜
 辰心青蔥蛋
@@ -79,7 +79,9 @@ function oRender(){
   $('oNote').replaceChildren(oMeal.cats.length?oMeal.note:'晚餐是主廚搭配的法式料理，菜單還沒來。LOLO 跟主廚確認後會放上來。');
   if(oMeal.link)$('oNote').append(' ',el('a',{href:oMeal.link[1],target:'_blank',rel:'noopener'},oMeal.link[0]));
   for(const e of [$('oWho'),document.querySelector('label[for=oWho]'),$('oMsg')])e.hidden=!!oMeal.done;
-  $('oMenu').replaceChildren(...oMeal.cats.map((c,i)=>{
+  if(oMeal.img)$('oMenu').replaceChildren(el('a',{href:oMeal.img,target:'_blank',rel:'noopener'},
+    el('img',{src:oMeal.img,width:864,height:1152,alt:`${oMeal.name}菜單：${oItems(oMeal).map(i=>i.name).join('、')}（點一下放大）`})));
+  else $('oMenu').replaceChildren(...oMeal.cats.map((c,i)=>{
     const k=oMeal.id+i,mine=c.items.filter(it=>oOn.has(it.code+'-'+me)).length;
     const d=el('details',{open:open.has(k)||(!open.size&&(!i||oMeal.cats.length<4))},el('summary',{},c.t,mine?el('b',{},` 已選 ${mine}`):''),
       el('ul',{},...c.items.map(it=>{if(oMeal.done)return el('li',{className:'fixed'},it.name);const cb=el('input',{type:'checkbox',checked:oOn.has(it.code+'-'+me),disabled:!oReady||!me});
