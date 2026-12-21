@@ -212,10 +212,10 @@ const CARDS={
   hell:{n:'地獄鎖定',k:'lock',t:'鎖定',d:'指定一個人，他手上那份立刻鎖定，跑不掉了！',e:'要指定還沒鎖定的人。幫他貼上貼紙。'},
 };
 // 第一張固定大風吹，其餘 15 張
-const REST=['left','spin','spin','spin','swL','swL','swR','swR','opp','force','force','force','safe','safe','hell'];
+const REST=['left','spin','spin','spin','swL','swL','swR','swR','opp','force','safe','safe','safe','safe','hell'];
 // 卡片在扭蛋機裡的稀有度（1–5 星），越刺激的卡開蛋特效越大
 const TIER={wind:5,left:2,spin:2,swL:3,swR:3,opp:3,force:4,safe:4,hell:5};
-const KEY='xmasGacha-v1';
+const KEY='xmasGacha-v2'; // v2：強制交換 ×1、安全鎖定 ×4
 let S; // {deck:[15], log:[cardId...], n, done}
 function fresh(){const d=REST.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return{deck:d,log:[],n:0}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
