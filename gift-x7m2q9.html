@@ -46,6 +46,12 @@ main{min-height:0;padding:calc(var(--u)*1) calc(var(--u)*3) calc(var(--u)*1.6)}
 .stage.open .win{border-right:4px solid var(--ink)}
 .stage:not(.open) .panel{display:none}
 .win iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.say{position:absolute;left:0;right:0;bottom:clamp(14px,5.5vh,56px);display:grid;justify-items:center;gap:clamp(8px,1.4vh,14px);padding:0 5%;text-align:center;cursor:pointer;animation:rise .5s var(--pop)}
+.say:focus{outline:none}
+@keyframes rise{0%{transform:translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+.say p{margin:0;max-width:26em;font-family:var(--disp);font-size:clamp(22px,calc(var(--u)*3.4),54px);line-height:1.3;color:#fff;-webkit-text-stroke:clamp(3px,calc(var(--u)*.45),6px) var(--ink);paint-order:stroke fill;text-shadow:clamp(3px,calc(var(--u)*.4),5px) clamp(3px,calc(var(--u)*.4),5px) 0 var(--ink)}
+.say .tap{font-family:var(--disp);font-size:clamp(13px,calc(var(--u)*1.6),20px);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 16px;box-shadow:0 3px 0 var(--ink);animation:blink 1.6s 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.45}}
 .win .load{position:absolute;inset:auto 0 16px;margin:0;text-align:center;color:var(--ink2);font-family:var(--disp);font-size:clamp(14px,calc(var(--u)*1.6),20px)}
 .panel{position:relative;min-height:0;display:grid;place-items:center;padding:calc(var(--u)*2.4) calc(var(--u)*3);background:var(--cream);transition:background-color .4s}
 .stage.move .panel{background:var(--moveT)}.stage.swap .panel{background:var(--swapT)}.stage.lock .panel{background:var(--lockT)}
@@ -125,6 +131,8 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
   .info h2{font-size:clamp(34px,10vw,64px)}
   .info p{font-size:clamp(18px,5vw,28px)}
   main{padding:8px 20px 18px}
+  .say{bottom:12px}
+  .say p{font-size:clamp(18px,5vw,26px)}
   footer{flex-direction:column;align-items:flex-start;padding:0 20px 20px}
 }
 @media (prefers-reduced-motion:reduce){.card,.info,.final .n.tick,.final .n.xmas,.btn.big,.final::before{animation:none}}
@@ -141,7 +149,8 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
 </header>
 
 <main><div class="stage" id="stage">
-  <div class="win"><iframe id="mc" src="capsule/components/star-pull/index.html" title="命運扭蛋機" allow="autoplay"></iframe><p class="load" id="mLoad">扭蛋機準備中…</p></div>
+  <div class="win"><iframe id="mc" src="capsule/components/star-pull/index.html" title="命運扭蛋機" allow="autoplay"></iframe><p class="load" id="mLoad">扭蛋機準備中…</p>
+    <div class="say" id="say" hidden role="button" tabindex="0" aria-live="assertive"><p id="sDo"></p><span class="tap" id="sTap">點一下卡片，換下一位</span></div></div>
   <div class="panel">
     <div class="idle" id="idle" hidden>
       <p class="kick" id="kick"></p>
@@ -245,10 +254,13 @@ function draw(){
 }
 function reveal(inline){clearTimeout(safety);const id=pending;pending=null;if(!id)return;if(inline)showSide(id);else{cardSfx(id);show(id)}}
 function texts(id){const c=CARDS[id];return{c,nx:S.n>=16?'這是最後一張！做完後按「拆禮物」':(c.nx||''),ok:S.n>=16?'做完了':'做完了，換下一位'}}
-function showSide(id){const {c,nx,ok}=texts(id),el=$('info');
-  el.className='info '+c.k;$('iTag').textContent=c.t;$('iName').textContent=c.n;$('iDo').textContent=c.d;$('iEx').textContent=c.e;$('iEx').hidden=!c.e;$('iNx').textContent=nx;$('iNx').hidden=!nx;$('iOk').textContent=ok;
-  $('idle').hidden=true;el.hidden=false;$('stage').className='stage open '+c.k;$('iOk').focus({preventScroll:true});
-  if(matchMedia('(orientation: portrait)').matches)try{el.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+let shown=false;
+function showSide(id){const c=CARDS[id];
+  $('sDo').textContent=c.d;$('sTap').textContent=S.n>=16?'點一下卡片，準備拆禮物':'點一下卡片，換下一位';
+  const say=$('say');say.hidden=false;say.style.animation='none';void say.offsetWidth;say.style.animation='';shown=true;say.focus({preventScroll:true})}
+function next(){if(!shown)return;shown=false;$('say').hidden=true;$('cOk').onclick()}
+$('say').onclick=next;
+addEventListener('keydown',e=>{if(shown&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next()}});
 $('iOk').onclick=()=>{$('info').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;$('cOk').onclick()};
 $('pull').onclick=draw;
 addEventListener('message',e=>{
@@ -258,7 +270,7 @@ addEventListener('message',e=>{
   else if(t==='gift:want')draw();
   else if(t==='gift:open'){sfx('rattle-1');boomBuild()}
   else if(t==='gift:burst')boom(e.data.tier||3);
-  else if(t==='gift:opened')$('stage').classList.add('open');
+  else if(t==='gift:next')next();
   else if(t==='gift:revealed'){if(pending)cardSfx(pending);setTimeout(()=>reveal(true),300)}
 });
 let fallback=false;const baseCls=()=>fallback?'stage open':'stage';
@@ -296,7 +308,7 @@ $('fBack').onclick=()=>{clearTimeout(xmasT);$('final').hidden=true;stopConf();mu
 // 重新開始
 $('reset').onclick=()=>{$('askV').hidden=false;$('askNo').focus()};
 $('askNo').onclick=()=>{$('askV').hidden=true;$('reset').focus()};
-$('askYes').onclick=()=>{$('info').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
+$('askYes').onclick=()=>{$('info').hidden=true;shown=false;$('say').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('askV').hidden)$('askNo').click()});
 
 // 雪

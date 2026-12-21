@@ -3414,6 +3414,14 @@ canvas.addEventListener('pointermove', e => {
   }
 });
 canvas.addEventListener('pointerup', () => { dragging = false; idleSpin = true; });
+/* 鑽石婚號：輕點一下卡片（不是拖曳轉動）＝換下一位 */
+let tapX = 0, tapY = 0, tapT = 0;
+canvas.addEventListener('pointerdown', e => { tapX = e.clientX; tapY = e.clientY; tapT = performance.now(); });
+canvas.addEventListener('pointerup', e => {
+  if (!currentObj || busy) return;
+  if (Math.hypot(e.clientX - tapX, e.clientY - tapY) > 10 || performance.now() - tapT > 600) return;
+  try{ parent.postMessage({type:'gift:next'}, '*'); }catch(err){}
+});
 
 /* ---------------- loop ---------------- */
 let last = performance.now(), rayT = 0, mainWasActive = true;
