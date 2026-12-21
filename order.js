@@ -2,16 +2,16 @@
 // 菜名就是統計的代號：開始點餐後改「菜名」，那道菜的票會歸零（改價格、換順序沒關係）
 // 第三欄（main、soup…）＝同名的這幾類，每人只能選一個；第四欄＝勾了之後要接著選的子項目。cats 留空＝顯示「菜單還沒來」；done:true＝已定案，只給看、不能勾；img＝用菜單圖代替清單（cats 仍要寫對，給報讀軟體念）
 const MENUS=[
-{id:'x',tab:'12/25 中午',name:'行水餐坊',done:true,img:'menu-1225-lunch.webp',note:'16 人分兩桌，孫子輩 7 人一桌，長輩 9 人一桌。兩桌菜色、菜量相同。',cats:[
-['蔬菜、蛋、豆腐',`季節鮮時蔬
-清炒綠絲瓜
-辰心青蔥蛋
-紅燒蛋豆腐`],
-['肉類',`泰式椒麻雞
-四季酥肥腸
+{id:'x',tab:'12/25 中午',name:'行水餐坊',done:true,img:'menu-1225-lunch-v2.webp',note:'16 人分兩桌，孫子輩 7 人一桌，長輩 9 人一桌。兩桌菜色、菜量相同。',cats:[
+['每桌菜色',`泰式椒麻雞
+玉露蒸鱸魚
+彩椒豆酥牛
 鹹蛋燴松阪
-彩椒豆酥牛`],
-['海鮮、湯',`酥炸椒鹽軟殼蟹
+四季酥肥腸
+酥炸椒鹽軟殼蟹
+紅燒蛋豆腐
+季節鮮時蔬
+清炒綠絲瓜
 虱目魚皮湯`]]},
 {id:'l',tab:'12/25 晚上',name:'LaFois 時光',note:'這餐是一人一套的法式晚餐，請選湯、主餐和飲料。每個人都會有：炸廣島牡蠣溫沙拉、自製手工麵包、紅鮋魚佐龍蝦醬汁、甜點、茶點。',cats:[
 ['湯（選一種）',`雞肉澄清湯
@@ -80,7 +80,7 @@ function oRender(){
   if(oMeal.link)$('oNote').append(' ',el('a',{href:oMeal.link[1],target:'_blank',rel:'noopener'},oMeal.link[0]));
   for(const e of [$('oWho'),document.querySelector('label[for=oWho]'),$('oMsg')])e.hidden=!!oMeal.done;
   if(oMeal.img)$('oMenu').replaceChildren(el('a',{href:oMeal.img,target:'_blank',rel:'noopener'},
-    el('img',{src:oMeal.img,width:864,height:1152,alt:`${oMeal.name}菜單：${oItems(oMeal).map(i=>i.name).join('、')}（點一下放大）`})));
+    el('img',{src:oMeal.img,width:1728,height:2304,alt:`${oMeal.name}菜單：${oItems(oMeal).map(i=>i.name).join('、')}（點一下放大）`})));
   else $('oMenu').replaceChildren(...oMeal.cats.map((c,i)=>{
     const k=oMeal.id+i,mine=c.items.filter(it=>oOn.has(it.code+'-'+me)).length;
     const d=el('details',{open:open.has(k)||(!open.size&&(!i||oMeal.cats.length<4))},el('summary',{},c.t,mine?el('b',{},` 已選 ${mine}`):''),
