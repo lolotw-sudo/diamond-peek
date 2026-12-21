@@ -165,7 +165,7 @@ footer{text-align:center;font-size:13px;padding-block:40px}
 
 /* ── 底部選單＋首頁依日期換的區塊 ── */
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#05070D;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:#05070D;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:grid;place-items:center;min-height:56px;color:var(--muted);text-decoration:none;font-size:16px;font-weight:700}
 .tabs a[aria-current=page]{color:var(--gold)}
 .now{margin-top:28px;background:var(--blue);border-radius:6px;padding:16px 18px;display:grid;gap:4px}
@@ -179,6 +179,26 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .reel li{flex:none;width:44%;max-width:220px;scroll-snap-align:start}
 .seeall{color:var(--gold);font-weight:700}
 .clap{display:block;margin:0 auto 10px;background:none;border:0;font-size:30px;cursor:pointer;line-height:1;opacity:.55;-webkit-tap-highlight-color:transparent}
+
+/* ── 預先點餐 ── */
+.order{padding-top:36px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.order h2{font-size:26px}.order h3{font-size:20px}
+.order a{color:var(--gold)}
+.order select{background:var(--night2);color:var(--ink);border:1px solid var(--line);border-radius:4px;font:inherit;padding:8px 10px;width:100%}
+.oTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.oTabs button{background:var(--night2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 4px;font-weight:700;cursor:pointer;line-height:1.4}
+.oTabs small{display:block;font-weight:400;font-size:13px}
+.oTabs button[aria-pressed=true]{background:var(--gold);color:var(--night);border-color:var(--gold)}
+.oMenu details{border-bottom:1px solid var(--line)}
+.oMenu summary{cursor:pointer;padding:12px 2px;font-weight:700}
+.oMenu summary b{color:var(--gold);font-size:15px}
+.oMenu ul,.oStat ul{list-style:none;margin:0;padding:0 0 10px}
+.oMenu label{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;min-height:48px;padding:4px 2px;cursor:pointer}
+.oMenu input{width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.oMenu small,.oStat small{display:block;color:var(--muted);font-size:14px;line-height:1.5}
+.oMenu em{font-style:normal;color:var(--gold);font-size:15px}
+.order .status{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--night);padding:6px 2px;min-height:2.4em;font-size:15px}
+.oStat li{padding:8px 2px;border-bottom:1px dashed var(--line)}
 </style>
 </head>
 <body>
@@ -309,7 +329,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
         <li class="key"><time>08:30</time><span>重慶南路<small>上車：阿公、阿嬤、偉立一家（6 人）</small></span></li>
         <li class="key"><time>08:45</time><span>泉州街<small>上車：LOLO 一家＋婆婆（5 人）</small></span></li>
         <li class="key"><time>10:00</time><span>新竹<small>上車：怡婷、翰毅、培典和老婆（4 人）</small></span></li>
-        <li><time>12:15</time><span>水里・行水餐坊午餐<small>家庭合菜，培元直接在餐廳等我們，到這一站全員 16 人到齊 · <a href="https://maps.google.com/?cid=9948719623786697331" target="_blank" rel="noopener">📍 地圖</a> · <a href="menu-xingshui.webp" target="_blank" rel="noopener">🍽 菜單</a></small></span></li>
+        <li><time>12:15</time><span>水里・行水餐坊午餐<small>家庭合菜，培元直接在餐廳等我們，到這一站全員 16 人到齊 · <a href="https://maps.google.com/?cid=9948719623786697331" target="_blank" rel="noopener">📍 地圖</a> · <a href="#order">🍽 看菜單、點餐</a></small></span></li>
         <li><time>14:00</time><span>水里蛇窯・手作體驗<small>全家一起捏陶，作品燒好再寄回家 · <a href="https://www.snakekiln.com.tw/" target="_blank" rel="noopener">園區網站</a></small></span></li>
         <li class="key"><time>16:00</time><span>抵達水里里山村（德川森態旅館）<small>入住 · <a href="https://www.youtube.com/shorts/15EI8Da_JJQ" target="_blank" rel="noopener">▶ 先看飯店影片</a> · <a href="rooms.html">🛏 房間配置</a></small></span></li>
         <li class="key"><time>18:00</time><span>LaFois 時光・晚餐<small>水里的法式小餐館，整間包下來 · <a href="https://www.google.com/maps/place/La+fois%E6%99%82%E5%85%89%E6%AD%90%E6%B3%95%E7%A7%81%E5%BB%9A%E6%96%99%E7%90%86/@23.8153791,120.8508259,17z/data=!3m1!4b1!4m6!3m5!1s0x34692d0052e34ec9:0xf6cedee0651c8bf2!8m2!3d23.8153742!4d120.8534008!16s%2Fg%2F11ld9zrmyj" target="_blank" rel="noopener">📍 地圖</a></small></span></li>
@@ -319,7 +339,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
       <h3>第二天 · 12/26（六）回程<span>DAY 2</span></h3>
       <ol>
         <li><time>10:00</time><span>退房，前往車埕</span></li>
-        <li class="key"><time>11:30</time><span>澄石野老林・午餐<small>已訂位 16 人 · 11:30–13:30 · 車埕村民權巷 3 號 · <a href="https://www.google.com/maps/place/%E6%BE%84%E7%9F%B3%E9%87%8E%E8%80%81%E6%9E%97/@23.8326557,120.8653791,17z/data=!3m1!4b1!4m6!3m5!1s0x34692be65c7de98d:0x2f1620cc3347e0a0!8m2!3d23.8326557!4d120.8653791!16s%2Fg%2F11vyx352dx" target="_blank" rel="noopener">📍 地圖</a></small></span></li>
+        <li class="key"><time>11:30</time><span>澄石野老林・午餐<small>已訂位 16 人 · 11:30–13:30 · 車埕村民權巷 3 號 · <a href="https://www.google.com/maps/place/%E6%BE%84%E7%9F%B3%E9%87%8E%E8%80%81%E6%9E%97/@23.8326557,120.8653791,17z/data=!3m1!4b1!4m6!3m5!1s0x34692be65c7de98d:0x2f1620cc3347e0a0!8m2!3d23.8326557!4d120.8653791!16s%2Fg%2F11vyx352dx" target="_blank" rel="noopener">📍 地圖</a> · <a href="#order">🍽 看菜單、點餐</a></small></span></li>
         <li><time>13:30</time><span>從車埕出發回家</span></li>
         <li><time>15:30</time><span>新竹下車<small>大約時間</small></span></li>
         <li><time>17:00</time><span>泉州街 → 重慶南路下車<small>大約 17:00–17:30</small></span></li>
@@ -327,6 +347,21 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     </div>
   </div>
   <p class="tt-note">本次採包車旅行，由 LOLO 導遊為大家服務。請大家帶著簡易行李、豐富零食、海量酒精以及一顆期待的心情，出去玩囉！</p>
+</section>
+
+<section class="order" data-v="order" aria-labelledby="oTitle">
+  <h2 id="oTitle">預先點餐</h2>
+  <label for="oWho">我是</label>
+  <select id="oWho"><option value="">請選擇你是誰</option></select>
+  <div class="oTabs" id="oTabs" role="group" aria-label="選哪一餐"></div>
+  <p id="oNote"></p>
+  <div class="oMenu" id="oMenu"></div>
+  <p class="status" id="oMsg" role="status">載入中…</p>
+  <div class="oStat" id="oStat">
+    <h3 id="oStatTitle"></h3>
+    <p class="muted" id="oWait"></p>
+    <ul id="oStatList"></ul>
+  </div>
 </section>
 
 <section class="photos" id="reelSec" data-v="home" data-off aria-labelledby="reelTitle">
@@ -399,6 +434,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <nav class="tabs" aria-label="網站選單">
   <a href="#">首頁</a>
   <a href="#tt">時刻表</a>
+  <a href="#order">點餐</a>
   <a href="#board">留言</a>
   <a href="#photos">相簿</a>
 </nav>
@@ -409,7 +445,7 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 // ── 分頁：底部選單切換（同一個檔案，用網址 # 決定顯示哪一頁）。#zongzhao＝總召車廂，不在選單裡 ──
-const VIEWS={'#tt':'tt','#board':'board','#photos':'photos','#zongzhao':'crew'};
+const VIEWS={'#tt':'tt','#order':'order','#board':'board','#photos':'photos','#zongzhao':'crew'};
 function route(){
   const v=VIEWS[location.hash]||'home';
   document.querySelectorAll('[data-v]').forEach(el=>el.hidden=!el.dataset.v.split(' ').includes(v));
@@ -797,5 +833,6 @@ $('phForm').addEventListener('submit',async e=>{
 // 列車進站（進到畫面時才開進來）
 requestAnimationFrame(()=>requestAnimationFrame(()=>$('train').classList.add('in')));
 </script>
+<script src="order.js"></script>
 </body>
 </html>
