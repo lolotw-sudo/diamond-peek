@@ -35,7 +35,7 @@
 
   /* ---------- pull overlay ---------- */
   #dim{position:fixed;inset:0;background:#3d2470;opacity:0;pointer-events:none;transition:opacity .5s var(--out),background-color .5s}
-  #gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
+  #gl{position:fixed;top:var(--hh,0px);left:0;width:100%;height:calc(100% - var(--hh,0px));pointer-events:none;touch-action:none}
   #gl.live{pointer-events:auto;cursor:grab}
   #gl.live:active{cursor:grabbing}
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -71,9 +71,9 @@
   html.grid-mode .again{font-size:13.5px;padding:7px 18px;border-width:2.5px;box-shadow:0 3.5px 0 var(--ink)}
   #stars,.coll-dock,#hint,#result,#sub{display:none!important}
   /* 鑽石婚號：扭蛋機置中，「轉扭蛋」按鈕放在扭蛋機正下方的影子位置 */
-  .app{padding:clamp(64px,13vh,130px) 16px 10px;background:transparent}
+  .app{padding:calc(var(--hh,0px) + 6px) 16px 8px;background:transparent}
   .stage-wrap{width:min(1100px,100%)}
-  .mcanvas{height:max(220px,calc(100vh - clamp(64px,13vh,130px) - clamp(40px,8vh,80px)));min-height:0;cursor:pointer}
+  .mcanvas{height:max(200px,calc(100vh - var(--hh,0px) - 14px - clamp(36px,7vh,70px)));min-height:0;cursor:pointer}
   .gtip{position:relative;z-index:1;margin:calc(-1 * clamp(14px,5vh,48px)) 0 0;font-family:Huninn,"Noto Sans TC",sans-serif;font-size:clamp(14px,3vh,24px);color:var(--ink);
     background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 18px;box-shadow:0 3px 0 var(--ink);pointer-events:none;animation:gblink 1.6s ease-in-out infinite;transition:opacity .3s}
   @keyframes gblink{50%{opacity:.5}}
@@ -1477,8 +1477,10 @@ const heroInk = new InkPipeline(renderer, {
   occHi: 8.0,
 });
 
+// 鑽石婚號：外層標題列的高度（HH），3D 畫布從標題下面開始，扭蛋和命運卡就不會蓋到字
+let HH = 0; const GH = () => Math.max(100, innerHeight - HH);
 function resize(){
-  const w = innerWidth, h = innerHeight;
+  const w = innerWidth, h = GH();
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camBase.z = Math.max(7, 3.1 / (2 * Math.tan(THREE.MathUtils.degToRad(17.5)) * camera.aspect));
@@ -2215,7 +2217,7 @@ function mCapScreen(){
   const x = r.left + (c.x+1)/2*r.width, y = r.top + (1-c.y)/2*r.height, ex = r.left + (e.x+1)/2*r.width;
   return {x, y, rpx: Math.abs(ex - x)};
 }
-const unitsPerPx = () => 2*camBase.z*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) / innerHeight;
+const unitsPerPx = () => 2*camBase.z*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) / GH();
 
 /* ---------------- sunburst rays (rarity-colored + Platinum/Holographic prismatic mode) ---------------- */
 const rays = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShaderMaterial({
@@ -3015,7 +3017,7 @@ function applyTag(T){
   else { el.classList.remove('holo'); el.style.background = T.tagBg; }
 }
 function screenWorld(x, y){
-  const v = new THREE.Vector3((x/innerWidth)*2-1, -(y/innerHeight)*2+1, 0.5).unproject(camera);
+  const v = new THREE.Vector3((x/innerWidth)*2-1, -((y-HH)/GH())*2+1, 0.5).unproject(camera);
   const d = v.sub(camera.position).normalize(); return camera.position.clone().addScaledVector(d, -camera.position.z / d.z);
 }
 const CAPS = 1.3;   // capsule size once it's front and center
@@ -3602,6 +3604,7 @@ probeAvailableToys().then(async () => {
   try{ parent.postMessage({type:'gift:ready'}, '*'); }catch(e){}
 });
 window.addEventListener('message', e => {
+  if (e.data?.type === 'gift:hh'){ HH = Math.max(0, +e.data.px || 0); document.documentElement.style.setProperty('--hh', HH + 'px'); resize(); return; }
   if (e.data?.type === 'gift:btn'){ const t = $('giftTip'); t.textContent = e.data.disabled ? (e.data.text === '轉完了' ? '全部轉完了！' : '扭蛋中…') : '點扭蛋機，轉一顆！'; return; }
   if (e.data?.type !== 'gift:reset') return;
   const idle = () => { if (busy) return setTimeout(idle, 150); try{ parent.postMessage({type:'gift:idle'}, '*'); }catch(e){} };

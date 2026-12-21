@@ -44,6 +44,7 @@ header>*{pointer-events:auto}
 body.playing .ttl{opacity:0}
 /* 扭蛋機和命運卡鋪滿整個畫面，沒有外框 */
 main{position:fixed;inset:0;padding:0}
+.say{bottom:clamp(14px,5.5vh,56px)}
 .stage{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 0fr;background:transparent;overflow:hidden}
 .win{position:relative;min-height:0;min-width:0}
 .stage.open{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
@@ -250,6 +251,11 @@ function draw(){
 }
 function reveal(inline){clearTimeout(safety);const id=pending;pending=null;if(!id)return;if(inline)showSide(id);else{cardSfx(id);show(id)}}
 function texts(id){const c=CARDS[id];return{c,nx:S.n>=16?'這是最後一張！做完後按「拆禮物」':(c.nx||''),ok:S.n>=16?'做完了':'做完了，換下一位'}}
+// 扭蛋機從標題下面開始放，不會蓋到字（量標題列的實際高度，視窗大小變了就重算）
+const hdr=document.querySelector('header');
+function setHH(){const px=Math.ceil(hdr.getBoundingClientRect().bottom);document.documentElement.style.setProperty('--hh',px+'px');toMachine({type:'gift:hh',px})}
+setHH();addEventListener('resize',setHH);try{new ResizeObserver(setHH).observe(hdr)}catch(e){}
+if(document.fonts)document.fonts.ready.then(setHH);
 let shown=false;
 function showSide(id){const c=CARDS[id];
   $('sDo').textContent=c.d;$('sTap').textContent=S.n>=16?'點一下卡片，準備拆禮物':'點一下卡片，換下一位';
@@ -261,7 +267,7 @@ $('iOk').onclick=()=>{$('info').hidden=true;$('stage').className=baseCls();if(fa
 $('pull').onclick=draw;
 addEventListener('message',e=>{
   if(e.source!==mc.contentWindow)return;const t=e.data&&e.data.type;
-  if(t==='gift:ready'){ready=true;$('mLoad').hidden=true;render()}
+  if(t==='gift:ready'){ready=true;$('mLoad').hidden=true;setHH();render()}
   else if(t==='gift:idle'){idle=true;render()}
   else if(t==='gift:want')draw();
   else if(t==='gift:open'){sfx('rattle-1');boomBuild();document.body.classList.add('playing')}
