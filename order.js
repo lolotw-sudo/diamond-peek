@@ -1,106 +1,18 @@
 // 預先點餐：菜單＋統計。要改菜單只改 MENUS：一行一道「菜名｜價格」（沒有價格就只寫菜名），菜名前加 👍＝店家推薦
 // 菜名就是統計的代號：開始點餐後改「菜名」，那道菜的票會歸零（改價格、換順序沒關係）
-// 第三欄（main、soup…）＝同名的這幾類，每人只能選一個；第四欄＝勾了之後要接著選的子項目。cats 留空＝顯示「菜單還沒來」
+// 第三欄（main、soup…）＝同名的這幾類，每人只能選一個；第四欄＝勾了之後要接著選的子項目。cats 留空＝顯示「菜單還沒來」；done:true＝已定案，只給看、不能勾
 const MENUS=[
-{id:'x',tab:'12/25 中午',name:'行水餐坊',note:'這餐是合菜，一起分著吃。把你想吃的菜都勾起來，LOLO 會照票數點菜。價格是「小份／大份」。',link:['看原版菜單','menu-xingshui.webp'],cats:[
-['主食',`香Q白米飯｜10
-素食蛋炒飯｜100
-👍上海菜香飯｜130
-👍XO醬蛋炒飯｜130
-牛肉蛋炒飯｜160`],
-['時蔬、素食、蛋',`季節鮮時蔬｜80／120
-清炒鮮蘆筍｜180／250
-薑絲炒鮮菇｜120／180
-清炒青花椰｜160
-清炒綠絲瓜｜120／180
-蛤仔燴絲瓜｜180／260
-焗烤什錦菇｜270
-辰心原味蛋｜130
-辰心起司蛋｜180
-辰心青蔥蛋｜170
-辰心蝦仁蛋｜180
-👍紅燒蛋豆腐｜270
-泰式蛋豆腐｜230`],
-['冷盤',`蔬果沙拉盤｜220
-魚蛋沙拉盤｜270
-櫻桃鴨沙拉｜260
-中卷沙拉盤｜280
-五香牛腱心｜280`],
-['雞肉',`👍泰式椒麻雞｜250／360
-宮保雞腿丁｜230／330
-茄汁雞腿丁｜230／330
-三杯雞腿丁｜250／350
-👍焗烤香雞腿｜300／420`],
-['豬肉',`原味烤五花｜290
-原味松阪豬｜350
-九轉燒肥腸｜210／280
-👍麻油松阪豬｜260／340
-四季酥肥腸｜250／320
-麻辣燒肥腸｜240／300
-👍橙汁嫩子排｜250／320
-椒鹽嫩子排｜250／320
-XO醬嫩子排｜250／320
-蔥爆松阪豬｜250／330
-麻辣松阪豬｜250／330
-👍鹹蛋燴松阪｜270／340
-松阪炒蘆筍｜280／350
-👍德國香豬腳｜420`],
-['牛肉',`👍日式奶油牛｜250／330
-彩椒豆酥牛｜250／330
-蔥爆牛肉片｜250／330
-沙茶牛肉片｜250／330
-青江炒牛肉｜250／330
-👍苦瓜炒牛肉｜250／330
-蛤蜊炒牛肉｜260／350
-麻辣水煮牛｜250／350`],
-['海鮮',`👍鮮芹爆雙鮮｜230／320
-XO醬爆雙鮮｜230／320
-沙茶爆雙鮮｜230／320
-蔥燒紅尾蝦｜250／320
-白灼紅尾蝦｜230／300
-果律鮮蝦球｜180／250
-泰式鮮蝦球｜180／250
-胡麻鮮蝦球｜180／250
-麻油紅尾蝦｜270／340
-避風塘白蝦｜270／340
-椒鹽酥龍珠｜230／300
-四季酥魚皮｜220／290
-玉露蒸鱸魚｜430
-豆瓣鮮鱸魚｜450
-樹子蒸鱸魚｜450
-👍梅汁香酥魚｜460
-豆瓣香酥魚｜460
-火烤鮮鱸魚｜460
-玉露蒸鱈魚｜480
-樹子蒸鱈魚｜500
-豆酥鱈魚排｜530
-玉露蒸石斑｜570`],
-['湯品',`豆腐蛤仔湯｜180／260
-👍番茄養生湯｜190／270
-虱目魚皮湯｜180／270
-素齋什錦鍋｜280／420
-九尾雞湯鍋｜300／470
-巴西蘑菇雞｜300／470
-剝皮辣椒雞｜320／470
-麻油雞湯鍋｜320／500
-👍砂鍋鮭魚頭｜390／540
-薑絲鱸魚湯｜500
-味噌鱸魚湯｜520`],
-['要提前預訂的菜',`蒜泥粉絲海大蝦｜問店家
-肉醬粉絲海大蝦｜問店家
-香蒜奶油焗烤蝦｜問店家
-酥炸椒鹽軟殼蟹｜680
-風味海鮮什錦羹｜問店家
-芙蓉翡翠海鮮羹｜550
-田園煙燻甘蔗雞｜問店家
-干貝白玉燉雞鍋｜問店家
-麻油山泉鱘龍魚｜問店家
-三杯山泉鱘龍魚｜問店家
-玉露山泉鱘龍魚｜問店家
-山泉鱘魚米粉鍋｜問店家
-山泉鱘魚涮涮鍋｜問店家
-火烤澳洲嫩煎牛｜問店家
-焗烤南瓜海鮮盅｜問店家`]]},
+{id:'x',tab:'12/25 中午',name:'行水餐坊',done:true,note:'菜單已經定案，這餐不用點。16 人坐兩桌，每桌都是這些菜。12/25 晚上和 12/26 中午還要請你點，請按上面的按鈕。',cats:[
+['蔬菜、蛋、豆腐',`季節鮮時蔬
+清炒綠絲瓜
+辰心青蔥蛋
+紅燒蛋豆腐`],
+['肉類',`泰式椒麻雞
+四季酥肥腸
+鹹蛋燴松阪
+彩椒豆酥牛`],
+['海鮮、湯',`酥炸椒鹽軟殼蟹
+虱目魚皮湯`]]},
 {id:'l',tab:'12/25 晚上',name:'LaFois 時光',note:'這餐是一人一套的法式晚餐，請選湯、主餐和飲料。每個人都會有：炸廣島牡蠣溫沙拉、自製手工麵包、紅鮋魚佐龍蝦醬汁、甜點、茶點。',cats:[
 ['湯（選一種）',`雞肉澄清湯
 白花椰菜濃湯`,'soup'],
@@ -166,17 +78,18 @@ function oRender(){
   const open=new Set([...document.querySelectorAll('#oMenu details[open]')].map(d=>d.dataset.k).filter(k=>k.startsWith(oMeal.id)));
   $('oNote').replaceChildren(oMeal.cats.length?oMeal.note:'晚餐是主廚搭配的法式料理，菜單還沒來。LOLO 跟主廚確認後會放上來。');
   if(oMeal.link)$('oNote').append(' ',el('a',{href:oMeal.link[1],target:'_blank',rel:'noopener'},oMeal.link[0]));
+  for(const e of [$('oWho'),document.querySelector('label[for=oWho]'),$('oMsg')])e.hidden=!!oMeal.done;
   $('oMenu').replaceChildren(...oMeal.cats.map((c,i)=>{
     const k=oMeal.id+i,mine=c.items.filter(it=>oOn.has(it.code+'-'+me)).length;
     const d=el('details',{open:open.has(k)||(!open.size&&(!i||oMeal.cats.length<4))},el('summary',{},c.t,mine?el('b',{},` 已選 ${mine}`):''),
-      el('ul',{},...c.items.map(it=>{const cb=el('input',{type:'checkbox',checked:oOn.has(it.code+'-'+me),disabled:!oReady||!me});
+      el('ul',{},...c.items.map(it=>{if(oMeal.done)return el('li',{className:'fixed'},it.name);const cb=el('input',{type:'checkbox',checked:oOn.has(it.code+'-'+me),disabled:!oReady||!me});
         cb.dataset.code=it.code;cb.onchange=()=>oPick(it,cb.checked);const n=oWho(it).length;
         return el('li',{},el('label',{},cb,el('span',{},(it.rec?'👍 ':'')+it.name,el('small',{},it.price)),el('em',{},n?n+' 人':'')),...(cb.checked?c.subs.map(oSubBox):[]))})));
     d.dataset.k=k;return d}));
   // 統計
   const rows=oItems(oMeal).map(it=>[it,oWho(it)]).filter(r=>r[1].length).sort((a,b)=>b[1].length-a[1].length);
   const done=new Set(rows.flatMap(r=>r[1])),wait=EATERS.map(e=>e[1]).filter(n=>!done.has(n));
-  $('oStat').hidden=!oMeal.cats.length;
+  $('oStat').hidden=!oMeal.cats.length||!!oMeal.done;
   $('oStatTitle').textContent=`${oMeal.tab} ${oMeal.name}：${done.size} / ${EATERS.length} 人已點`;
   $('oStatList').replaceChildren(...rows.map(([it,who])=>el('li',{},el('b',{},`${it.name} × ${who.length}`),el('small',{},EATERS.filter(([id])=>oHas(it,id)).map(([id,n])=>n+oPicked(oMeal.cats.find(c=>c.items.includes(it)),id)).join('、')))));
   $('oWait').textContent=!oReady?'':wait.length?'還沒點：'+wait.join('、'):'全員都點好了！';
