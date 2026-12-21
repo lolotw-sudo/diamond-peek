@@ -1,6 +1,6 @@
 // 預先點餐：菜單＋統計。要改菜單只改 MENUS：一行一道「菜名｜價格」（沒有價格就只寫菜名），菜名前加 👍＝店家推薦
 // 菜名就是統計的代號：開始點餐後改「菜名」，那道菜的票會歸零（改價格、換順序沒關係）
-// one:true＝這一類每人只能選一個。cats 留空＝顯示「菜單還沒來」
+// 第三欄（main、soup…）＝同名的這幾類，每人只能選一個；第四欄＝勾了之後要接著選的子項目。cats 留空＝顯示「菜單還沒來」
 const MENUS=[
 {id:'x',tab:'12/25 中午',name:'行水餐坊',note:'這餐是合菜，一起分著吃。把你想吃的菜都勾起來，LOLO 會照票數點菜。價格是「小份／大份」。',link:['看原版菜單','menu-xingshui.webp'],cats:[
 ['主食',`香Q白米飯｜10
@@ -89,9 +89,9 @@ XO醬爆雙鮮｜230／320
 ['要提前預訂的菜',`蒜泥粉絲海大蝦｜問店家
 肉醬粉絲海大蝦｜問店家
 香蒜奶油焗烤蝦｜問店家
-酥炸椒鹽軟殼蟹｜問店家
+酥炸椒鹽軟殼蟹｜680
 風味海鮮什錦羹｜問店家
-芙蓉翡翠海鮮羹｜問店家
+芙蓉翡翠海鮮羹｜550
 田園煙燻甘蔗雞｜問店家
 干貝白玉燉雞鍋｜問店家
 麻油山泉鱘龍魚｜問店家
@@ -106,105 +106,59 @@ XO醬爆雙鮮｜230／320
 白花椰菜濃湯`,'soup'],
 ['主餐（選一種）',`櫻桃鴨胸
 Choice 牛小排
+小犢牛帶骨肋眼（肉質較嫩）
 紐西蘭小羔羊`,'main'],
 ['飲料（選一種）',`茶
 咖啡`,'drink']]},
-{id:'c',tab:'12/26 中午',name:'澄石野老林',note:'這餐一人一份。先選一份主餐；選火鍋的人，再往下選肉品和副餐。每人至少要點一份餐點或飲品。',cats:[
-['主餐：職人嚴選套餐（附開胃菜、茶碗蒸、湯）',`江戶浦燒鯛｜388
+{id:'c',tab:'12/26 中午',name:'澄石野老林',note:'這餐一人一份，套餐、蔬食套餐或鍋物，選一種。選鍋物的人，勾了之後會出現肉品和副餐，一起選好。',cats:[
+['套餐（附開胃菜、茶碗蒸、湯）',`江戶浦燒鯛｜388
 關東吃飯牛｜398
 九州角煮豚（每日限量）｜438
 橫須咖哩雞（微辣偏甜）｜438
 長崎天麩蝦＋素燥飯｜498
 長崎天麩蝦＋烏龍麵｜498`,'main'],
-['主餐：職人嚴選鍋物（要選肉品和副餐）',`和風鮮味鍋｜428
-香草番茄鍋｜438
-極品麻辣鍋｜468
-泰式酸辣鍋｜468
-韓式泡菜鍋｜468
-香醇牛奶鍋｜488`,'main'],
-['主餐：蔬食套餐（附開胃菜、湯、甜品）',`天婦羅素燥飯｜438
+['蔬食套餐（附開胃菜、湯、甜品）',`天婦羅素燥飯｜438
 日式炸杏排飯｜438
 天婦羅讚岐烏龍沾麵｜458
 羅勒堅果燉飯｜468
 松露奶油野菇燉飯｜468`,'main'],
-['主餐：蔬食鍋物（要選副餐）',`蔬食・和風鮮味百菇鍋｜368
-蔬食・香草番茄鍋｜388
-蔬食・極品麻辣鍋｜428
-蔬食・泰式酸辣鍋｜428
-蔬食・北海道牛奶鍋｜438`,'main'],
-['火鍋肉品（選一種；蔬食鍋不用選）',`鍋物肉品：極上雪花牛｜+68
-鍋物肉品：嚴選梅花豚｜0
-鍋物肉品：鮮嫩雞腿肉｜0`,'meat'],
-['火鍋副餐（選一種）',`鍋物副餐：白飯｜0
-鍋物副餐：寬冬粉｜0
-鍋物副餐：素燥飯｜+20`,'side'],
-['火鍋加點',`加點白飯｜28
-加點元氣蛋｜28
-加點寬冬粉｜38
-加點素燥飯｜58（蔬食菜單 68）
-加點讚岐烏龍麵｜68
-加點時蔬單品｜問店家
-加點鮮肉單品｜問店家`],
-['茶點',`日式炸豆腐｜130
-澄石胡麻滷｜180
-松露佐薯條｜200
-童心唐揚雞｜200
-田園串串燒｜250
-歡樂炸雞腿｜250
-歡聚薯雞洋｜388
-娘惹山藥捲｜160`],
-['鬆餅、冰淇淋',`冰淇淋聖代｜問店家
-甜心鬆餅（蜂蜜）｜180
-甜心鬆餅（巧克力）｜180
-水果冰淇淋鬆餅（蜂蜜）｜260
-水果冰淇淋鬆餅（巧克力）｜260`],
-['咖啡',`經典美式｜128
-原味拿鐵｜148
-榛果拿鐵｜168
-焦糖拿鐵｜168
-香草拿鐵｜168
-漂浮咖啡｜168
-西西里咖啡｜168`],
-['一壺好茶',`蘋果果茶｜198
-桂圓紅棗茶｜198
-玫瑰紅棗茶｜208
-澄石牛蒡茶｜218`],
-['紅茶',`澄石紅茶｜118
-蜂蜜紅茶｜128
-檸檬紅茶｜138
-桂花釀紅茶｜158
-冰淇淋紅茶｜168`],
-['綠茶',`澄石綠茶｜118
-茉香蜜茶｜128
-百香綠茶｜138
-梅子綠茶｜138
-檸檬綠茶｜138
-可爾綠茶｜148`],
-['拿鐵',`綠茶拿鐵｜148
-紅茶拿鐵｜148
-抹茶拿鐵｜158
-阿華田拿鐵｜158
-桂圓紅棗拿鐵｜168`],
-['鮮果特調、鮮果汁',`柚香蜜茶｜138
-蜂蜜檸檬｜138
-話梅檸檬湯｜138
-檸檬可爾必思｜138
-覆盆莓可爾必思｜148
-奇幻翡翠（奇異果、芭樂、石蓮花、蘋果、鳳梨）｜178
-熱情火龍（火龍果、蘋果、鳳梨）｜178`]]},
+['鍋物（附肉品、副餐）',`和風鮮味鍋｜428
+香草番茄鍋｜438
+極品麻辣鍋｜468
+泰式酸辣鍋｜468
+韓式泡菜鍋｜468
+香醇牛奶鍋｜488`,'main',[
+  ['肉品',`極上雪花牛｜+68
+嚴選梅花豚
+鮮嫩雞腿肉`,'meat'],
+  ['副餐',`白飯
+寬冬粉
+素燥飯｜+20`,'side']]]]},
 ];
 // ponytail: 借用總召待辦的「勾選」存檔（分頁「待辦勾選」），key＝o-餐-菜名雜湊-人，不必重新部署後端；要備註或份數時再開獨立分頁
 const EATERS=[...CAST.map(c=>[c[0],c[1]]),['popo','婆婆']],EATER=Object.fromEntries(EATERS);
 const oHash=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
-for(const m of MENUS)m.cats=m.cats.map(([t,list,one])=>({t,one,items:list.split('\n').map(l=>{
+const oParse=m=>([t,list,one,subs=[]])=>({t,one,subs:subs.map(oParse(m)),items:list.split('\n').map(l=>{
   const [n,price='']=l.split('｜'),name=n.replace('👍','');
-  return{name,rec:n!==name,price:/^\d/.test(price)?'$'+price:price==='0'?'不加價':price,code:`o-${m.id}-${oHash(name)}`,one}})}));
+  return{name,rec:n!==name,price:/^\d/.test(price)?'$'+price:price,code:`o-${m.id}-${oHash(name)}`,one}})});
+for(const m of MENUS)m.cats=m.cats.map(oParse(m));
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 let oMeal=MENUS[0],oOn=new Set(),oReady=false,oQueue=[],oBusy=false;
 const oSay=(t,err)=>{$('oMsg').textContent=t;$('oMsg').className='status'+(err?' err':'')};
 const oItems=m=>m.cats.flatMap(c=>c.items);
+const oSubs=m=>m.cats.flatMap(c=>c.subs);
+const oHas=(it,id)=>oOn.has(it.code+'-'+id);
+// 統計用：名字後面接上他選的子項目，例：婆婆（嚴選梅花豚、白飯）
+const oPicked=(c,id)=>c.subs.length?`（${c.subs.map(s=>s.items.find(x=>oHas(x,id))?.name||s.t+'還沒選').join('、')}）`:'';
 const oWho=it=>EATERS.filter(([id])=>oOn.has(it.code+'-'+id)).map(e=>e[1]);
 
+function oSubBox(s){ // 勾選的鍋物底下：肉品、副餐各選一種
+  const me=$('oWho').value;
+  return el('fieldset',{},el('legend',{},s.t+'（選一種）'),...s.items.map(it=>{
+    const rb=el('input',{type:'radio',name:'sub-'+s.one,checked:oHas(it,me),disabled:!oReady});
+    rb.dataset.code=it.code;rb.onchange=()=>oPick(it,true);
+    return el('label',{},rb,el('span',{},it.name+(it.price?` ${it.price}`:'')))}));
+}
 function oRender(){
   const me=$('oWho').value;
   $('oTabs').replaceChildren(...MENUS.map(m=>{const b=el('button',{type:'button'},m.tab,el('small',{},m.name));
@@ -217,21 +171,24 @@ function oRender(){
     const d=el('details',{open:open.has(k)||(!open.size&&(!i||oMeal.cats.length<4))},el('summary',{},c.t,mine?el('b',{},` 已選 ${mine}`):''),
       el('ul',{},...c.items.map(it=>{const cb=el('input',{type:'checkbox',checked:oOn.has(it.code+'-'+me),disabled:!oReady||!me});
         cb.dataset.code=it.code;cb.onchange=()=>oPick(it,cb.checked);const n=oWho(it).length;
-        return el('li',{},el('label',{},cb,el('span',{},(it.rec?'👍 ':'')+it.name,el('small',{},it.price)),el('em',{},n?n+' 人':'')))})));
+        return el('li',{},el('label',{},cb,el('span',{},(it.rec?'👍 ':'')+it.name,el('small',{},it.price)),el('em',{},n?n+' 人':'')),...(cb.checked?c.subs.map(oSubBox):[]))})));
     d.dataset.k=k;return d}));
   // 統計
   const rows=oItems(oMeal).map(it=>[it,oWho(it)]).filter(r=>r[1].length).sort((a,b)=>b[1].length-a[1].length);
   const done=new Set(rows.flatMap(r=>r[1])),wait=EATERS.map(e=>e[1]).filter(n=>!done.has(n));
   $('oStat').hidden=!oMeal.cats.length;
   $('oStatTitle').textContent=`${oMeal.tab} ${oMeal.name}：${done.size} / ${EATERS.length} 人已點`;
-  $('oStatList').replaceChildren(...rows.map(([it,who])=>el('li',{},el('b',{},`${it.name} × ${who.length}`),el('small',{},who.join('、')))));
+  $('oStatList').replaceChildren(...rows.map(([it,who])=>el('li',{},el('b',{},`${it.name} × ${who.length}`),el('small',{},EATERS.filter(([id])=>oHas(it,id)).map(([id,n])=>n+oPicked(oMeal.cats.find(c=>c.items.includes(it)),id)).join('、')))));
   $('oWait').textContent=!oReady?'':wait.length?'還沒點：'+wait.join('、'):'全員都點好了！';
 }
 function oPick(it,on){
   const me=$('oWho').value;if(!me||!oReady)return;
   const set=(x,v)=>{const key=x.code+'-'+me;if(oOn.has(key)===v)return;v?oOn.add(key):oOn.delete(key);oQueue.push([key,v])};
-  if(on&&it.one)for(const x of oItems(oMeal))if(x.one===it.one&&x!==it)set(x,false); // 同一組只能選一個
-  set(it,on);oRender();document.querySelector(`#oMenu [data-code="${it.code}"]`)?.focus({preventScroll:true});oFlush();
+  const subs=oSubs(oMeal).flatMap(c=>c.items);
+  if(on&&it.one)for(const x of [...oItems(oMeal),...subs])if(x.one===it.one&&x!==it)set(x,false); // 同一組只能選一個
+  set(it,on);
+  if(!oMeal.cats.some(c=>c.subs.length&&c.items.some(x=>oHas(x,me))))for(const x of subs)set(x,false); // 改選套餐或取消鍋物：子項目一起清掉
+  oRender();document.querySelector(`#oMenu [data-code="${it.code}"]`)?.focus({preventScroll:true});oFlush();
 }
 async function oFlush(){ // 一筆一筆存；全部存完才用伺服器的結果覆蓋畫面，連點才不會跳回去
   if(oBusy)return;oBusy=true;let j;

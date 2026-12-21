@@ -209,6 +209,9 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .oMenu small,.oStat small{display:block;color:var(--muted);font-size:14px;line-height:1.5}
 .oMenu em{font-style:normal;color:var(--gold);font-size:15px}
 .order .status{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--night);padding:6px 2px;min-height:2.4em;font-size:15px}
+.oMenu fieldset{margin:0 0 10px 36px;padding:4px 12px 8px;border:1px solid var(--line);border-radius:4px;background:var(--night2)}
+.oMenu legend{color:var(--gold);font-size:15px;font-weight:700;padding:0 4px}
+.oMenu fieldset label{min-height:44px}
 .oStat li{padding:8px 2px;border-bottom:1px dashed var(--line)}
 </style>
 </head>
@@ -380,10 +383,10 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 
 <section class="order" data-v="order" aria-labelledby="oTitle">
   <h2 id="oTitle">預先點餐</h2>
-  <label for="oWho">我是</label>
-  <select id="oWho"><option value="">請選擇你是誰</option></select>
   <div class="oTabs" id="oTabs" role="group" aria-label="選哪一餐"></div>
   <p id="oNote"></p>
+  <label for="oWho">我是</label>
+  <select id="oWho"><option value="">請選擇你是誰</option></select>
   <div class="oMenu" id="oMenu"></div>
   <p class="status" id="oMsg" role="status">載入中…</p>
   <div class="oStat" id="oStat">
@@ -865,6 +868,6 @@ $('phForm').addEventListener('submit',async e=>{
 // 列車進站（進到畫面時才開進來）
 requestAnimationFrame(()=>requestAnimationFrame(()=>$('train').classList.add('in')));
 </script>
-<script src="order.js"></script>
+<script src="order.js?v=4"></script>
 </body>
 </html>
