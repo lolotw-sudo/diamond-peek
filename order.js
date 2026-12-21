@@ -1,4 +1,4 @@
-// 預先點餐：菜單＋統計。要改菜單只改 MENUS：一行一道「菜名｜價格」，菜名前加 👍＝店家推薦
+// 預先點餐：菜單＋統計。要改菜單只改 MENUS：一行一道「菜名｜價格」（沒有價格就只寫菜名），菜名前加 👍＝店家推薦
 // 菜名就是統計的代號：開始點餐後改「菜名」，那道菜的票會歸零（改價格、換順序沒關係）
 // one:true＝這一類每人只能選一個。cats 留空＝顯示「菜單還沒來」
 const MENUS=[
@@ -101,7 +101,14 @@ XO醬爆雙鮮｜230／320
 山泉鱘魚涮涮鍋｜問店家
 火烤澳洲嫩煎牛｜問店家
 焗烤南瓜海鮮盅｜問店家`]]},
-{id:'l',tab:'12/25 晚上',name:'LaFois 時光',cats:[]},
+{id:'l',tab:'12/25 晚上',name:'LaFois 時光',note:'這餐是一人一套的法式晚餐，請選湯、主餐和飲料。每個人都會有：炸廣島牡蠣溫沙拉、自製手工麵包、紅鮋魚佐龍蝦醬汁、甜點、茶點。',cats:[
+['湯（選一種）',`雞肉澄清湯
+白花椰菜濃湯`,'soup'],
+['主餐（選一種）',`櫻桃鴨胸
+Choice 牛小排
+紐西蘭小羔羊`,'main'],
+['飲料（選一種）',`茶
+咖啡`,'drink']]},
 {id:'c',tab:'12/26 中午',name:'澄石野老林',note:'這餐一人一份。先選一份主餐；選火鍋的人，再往下選肉品和副餐。每人至少要點一份餐點或飲品。',cats:[
 ['主餐：職人嚴選套餐（附開胃菜、茶碗蒸、湯）',`江戶浦燒鯛｜388
 關東吃飯牛｜398
@@ -190,7 +197,7 @@ XO醬爆雙鮮｜230／320
 const EATERS=[...CAST.map(c=>[c[0],c[1]]),['popo','婆婆']],EATER=Object.fromEntries(EATERS);
 const oHash=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
 for(const m of MENUS)m.cats=m.cats.map(([t,list,one])=>({t,one,items:list.split('\n').map(l=>{
-  const [n,price]=l.split('｜'),name=n.replace('👍','');
+  const [n,price='']=l.split('｜'),name=n.replace('👍','');
   return{name,rec:n!==name,price:/^\d/.test(price)?'$'+price:price==='0'?'不加價':price,code:`o-${m.id}-${oHash(name)}`,one}})}));
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 let oMeal=MENUS[0],oOn=new Set(),oReady=false,oQueue=[],oBusy=false;
@@ -202,12 +209,12 @@ function oRender(){
   const me=$('oWho').value;
   $('oTabs').replaceChildren(...MENUS.map(m=>{const b=el('button',{type:'button'},m.tab,el('small',{},m.name));
     b.setAttribute('aria-pressed',m===oMeal);b.onclick=()=>{oMeal=m;oRender()};return b}));
-  const open=new Set([...document.querySelectorAll('#oMenu details[open]')].map(d=>d.dataset.k));
+  const open=new Set([...document.querySelectorAll('#oMenu details[open]')].map(d=>d.dataset.k).filter(k=>k.startsWith(oMeal.id)));
   $('oNote').replaceChildren(oMeal.cats.length?oMeal.note:'晚餐是主廚搭配的法式料理，菜單還沒來。LOLO 跟主廚確認後會放上來。');
   if(oMeal.link)$('oNote').append(' ',el('a',{href:oMeal.link[1],target:'_blank',rel:'noopener'},oMeal.link[0]));
   $('oMenu').replaceChildren(...oMeal.cats.map((c,i)=>{
     const k=oMeal.id+i,mine=c.items.filter(it=>oOn.has(it.code+'-'+me)).length;
-    const d=el('details',{open:open.has(k)||(!open.size&&!i)},el('summary',{},c.t,mine?el('b',{},` 已選 ${mine}`):''),
+    const d=el('details',{open:open.has(k)||(!open.size&&(!i||oMeal.cats.length<4))},el('summary',{},c.t,mine?el('b',{},` 已選 ${mine}`):''),
       el('ul',{},...c.items.map(it=>{const cb=el('input',{type:'checkbox',checked:oOn.has(it.code+'-'+me),disabled:!oReady||!me});
         cb.dataset.code=it.code;cb.onchange=()=>oPick(it,cb.checked);const n=oWho(it).length;
         return el('li',{},el('label',{},cb,el('span',{},(it.rec?'👍 ':'')+it.name,el('small',{},it.price)),el('em',{},n?n+' 人':'')))})));

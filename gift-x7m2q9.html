@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>聖誕交換禮物・命運扭蛋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@400;900&display=swap">
+<style>
+/* 漫畫風：白底、紫墨線、粉彩填色、硬陰影；按鈕跟扭蛋機同一套 3D 卡通質感
+   版面以電腦／電視橫式為主：整個遊戲是一張大卡片，左邊扭蛋機（3D 命運卡也在這裡出現），右邊是按鈕和卡片說明，全部在一個畫面裡 */
+:root{
+  --ink:#3d2470;--ink2:#6B5A99;--cream:#FFF8EE;--butter:#FFE27A;--pink:#FF9BC8;--mint:#A8F0CF;--lilac:#CDB6FF;--sky:#99D6FF;
+  --move:#A8F0CF;--swap:#FFE27A;--lock:#FF9BB0;--moveT:#E6FBF1;--swapT:#FFF6D1;--lockT:#FFE6EC;
+  --disp:"Huninn","Noto Sans TC","PingFang TC",sans-serif;--sans:"Noto Sans TC","PingFang TC",sans-serif;--num:"Fredoka","Arial Rounded MT Bold",sans-serif;
+  --pop:cubic-bezier(.2,.9,.25,1.25);
+  --u:min(1vw,1.7vh); /* 跟著寬或高比較小的那邊縮放，橫式小螢幕也塞得下 */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font-family:var(--sans);height:100dvh;overflow:hidden;
+  background-color:#fff;
+  background-image:radial-gradient(circle,rgba(205,182,255,.35) 1.6px,transparent 1.8px),radial-gradient(circle,rgba(255,155,200,.22) 1.6px,transparent 1.8px);
+  background-size:22px 22px,22px 22px;background-position:0 0,11px 11px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.comic,.stroke{-webkit-text-stroke:var(--sw,3px) var(--ink);paint-order:stroke fill;text-shadow:var(--sh,4px) var(--sh,4px) 0 var(--ink)}
+
+/* 上方：標題＋進度，一行 */
+header{position:fixed;top:0;left:0;right:0;z-index:3;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*.8)}
+.ttl{display:flex;align-items:center;gap:calc(var(--u)*1.6);flex-wrap:wrap}
+.ttl .eyebrow{font-family:var(--disp);font-size:clamp(12px,calc(var(--u)*1.5),20px);letter-spacing:.12em;background:var(--butter);border:3px solid var(--ink);border-radius:999px;padding:2px 14px;box-shadow:0 3px 0 var(--ink);transform:rotate(-2deg)}
+.ttl h1{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(24px,calc(var(--u)*4.4),64px);line-height:1.1;color:#fff;--sw:clamp(3px,calc(var(--u)*.45),6px);--sh:clamp(3px,calc(var(--u)*.45),6px)}
+.ttl h1 em{font-style:normal;color:var(--pink)}
+.prog{display:flex;align-items:baseline;gap:12px;background:#fff;border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:4px 18px 6px;transform:rotate(1.5deg);white-space:nowrap}
+.prog b{font-family:var(--num);font-weight:700;font-size:clamp(26px,calc(var(--u)*4.4),64px);line-height:1;color:var(--butter);-webkit-text-stroke:clamp(3px,calc(var(--u)*.4),5px) var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
+.prog span{font-family:var(--disp);font-size:clamp(14px,calc(var(--u)*1.6),22px)}
+
+/* 中間：一張大卡片 */
+header>*{pointer-events:auto}
+.ttl{transition:opacity .4s}
+body.playing .ttl{opacity:0}
+/* 扭蛋機和命運卡鋪滿整個畫面，沒有外框 */
+main{position:fixed;inset:0;padding:0}
+.stage{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 0fr;background:transparent;overflow:hidden}
+.win{position:relative;min-height:0;min-width:0}
+.stage.open{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.stage.open .win{border-right:4px solid var(--ink)}
+.stage:not(.open) .panel{display:none}
+.win iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+.say{position:absolute;left:0;right:0;bottom:clamp(14px,5.5vh,56px);display:grid;justify-items:center;gap:clamp(8px,1.4vh,14px);padding:0 5%;text-align:center;cursor:pointer;animation:rise .5s var(--pop)}
+.say:focus{outline:none}
+@keyframes rise{0%{transform:translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+.say p{margin:0;max-width:26em;font-family:var(--disp);font-size:clamp(22px,calc(var(--u)*3.4),54px);line-height:1.3;color:#fff;-webkit-text-stroke:clamp(3px,calc(var(--u)*.45),6px) var(--ink);paint-order:stroke fill;text-shadow:clamp(3px,calc(var(--u)*.4),5px) clamp(3px,calc(var(--u)*.4),5px) 0 var(--ink)}
+.say .tap{font-family:var(--disp);font-size:clamp(13px,calc(var(--u)*1.6),20px);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 16px;box-shadow:0 3px 0 var(--ink);animation:blink 1.6s 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.45}}
+.win .load{position:absolute;inset:auto 0 16px;margin:0;text-align:center;color:var(--ink2);font-family:var(--disp);font-size:clamp(14px,calc(var(--u)*1.6),20px)}
+.panel{position:relative;min-height:0;display:grid;place-items:center;padding:calc(var(--u)*2.4) calc(var(--u)*3);background:var(--cream);transition:background-color .4s}
+.stage.move .panel{background:var(--moveT)}.stage.swap .panel{background:var(--swapT)}.stage.lock .panel{background:var(--lockT)}
+
+/* 待機：大按鈕 */
+.idle{display:grid;justify-items:center;gap:calc(var(--u)*2.4);text-align:center;width:100%}
+.kick{margin:0;font-family:var(--disp);font-size:clamp(18px,calc(var(--u)*2.6),38px);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 22px;box-shadow:0 4px 0 var(--ink);transform:rotate(-2deg)}
+.hint{margin:0;color:var(--ink2);font-size:clamp(13px,calc(var(--u)*1.5),19px)}
+
+/* 扭蛋機風格 3D 按鈕 */
+.pull,.btn,.ghost{appearance:none;border:4px solid var(--ink);border-radius:999px;box-shadow:0 8px 0 var(--ink);transition:transform .12s,box-shadow .12s;font-family:var(--disp)}
+.pull:active,.btn:active,.ghost:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
+.pull{width:min(100%,560px);font-size:clamp(34px,calc(var(--u)*7),104px);line-height:1;background:var(--pink);color:#fff;padding:.36em .5em;-webkit-text-stroke:clamp(3px,calc(var(--u)*.45),6px) var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.55) 0 18%,transparent 18%)}
+.pull:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 0 var(--ink)}
+.pull:disabled{background:#EEE6FA;cursor:default;box-shadow:0 4px 0 var(--ink);transform:translateY(4px)}
+.btn{justify-self:center;background:var(--mint);font-size:clamp(18px,calc(var(--u)*2.4),32px);padding:.4em 1.3em;background-image:linear-gradient(180deg,rgba(255,255,255,.6) 0 22%,transparent 22%)}
+.ghost{flex:none;white-space:nowrap;background:#fff;font-size:15px;padding:5px 16px;box-shadow:0 4px 0 var(--ink);border-width:3px}
+
+/* 抽到卡：說明在同一張卡片的右半邊 */
+.info{display:grid;justify-items:center;align-content:center;gap:calc(var(--u)*1.8);text-align:center;width:100%;animation:slide .5s var(--pop)}
+@keyframes slide{0%{transform:translateX(40px) rotate(3deg);opacity:0}100%{transform:none;opacity:1}}
+.info .tag,.card .tag{font-family:var(--disp);letter-spacing:.14em;padding:3px 18px;border:3px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);font-size:clamp(14px,calc(var(--u)*1.8),24px);transform:rotate(-3deg)}
+.move .tag{background:var(--move)}.swap .tag{background:var(--swap)}.lock .tag{background:var(--lock)}
+.info h2,.card h2{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(36px,calc(var(--u)*6.4),104px);line-height:1.1;color:#fff;-webkit-text-stroke:clamp(3px,calc(var(--u)*.5),7px) var(--ink);paint-order:stroke fill;text-shadow:clamp(3px,calc(var(--u)*.5),7px) clamp(3px,calc(var(--u)*.5),7px) 0 var(--ink)}
+.move h2{color:var(--move)}.swap h2{color:var(--swap)}.lock h2{color:var(--lock)}
+.info p,.card p{margin:0;max-width:24em;font-size:clamp(18px,calc(var(--u)*2.6),38px);line-height:1.45;font-weight:900}
+.info .ex,.card .ex{font-size:clamp(14px,calc(var(--u)*1.8),24px);font-weight:400;color:var(--ink2)}
+.info .nx,.card .nx{font-family:var(--disp);font-size:clamp(15px,calc(var(--u)*1.9),26px);font-weight:400;color:#D0336B}
+
+/* 下方：規則提醒＋重新開始 */
+footer{position:fixed;right:calc(var(--u)*2.4);bottom:calc(var(--u)*2.4);z-index:3}
+footer p{margin:0;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:4px 14px}
+footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--butter) 55%)}
+
+/* 扭蛋機沒載入時的備用卡片 */
+.veil{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(61,36,112,.45);
+  background-image:radial-gradient(circle,rgba(255,255,255,.35) 1.5px,transparent 1.7px);background-size:16px 16px}
+.card{width:min(92vw,820px);display:grid;justify-items:center;gap:calc(var(--u)*1.8);text-align:center;background:var(--cream);border:4px solid var(--ink);border-radius:30px;box-shadow:0 10px 0 var(--ink);padding:calc(var(--u)*3);animation:pop .55s var(--pop)}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+
+/* 3、2、1／一起拆／聖誕快樂：集中線背景 */
+.final{position:fixed;inset:0;z-index:6;display:grid;place-items:center;align-content:center;gap:22px;text-align:center;background:#fff;overflow:hidden}
+.final::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#fff 0 4deg,#F1EAFF 4deg 7deg,#fff 7deg 11deg,#FFE9F3 11deg 13deg);animation:spin 40s linear infinite;z-index:-1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.final .n{font-family:var(--num);font-weight:700;font-size:min(44vh,56vw);line-height:1;color:var(--butter);-webkit-text-stroke:clamp(5px,1vw,12px) var(--ink);paint-order:stroke fill;text-shadow:clamp(6px,1.2vw,14px) clamp(6px,1.2vw,14px) 0 var(--ink)}
+.final .n.go{font-family:var(--disp);font-weight:400;font-size:min(22vh,16vw);color:var(--pink)}
+.final .n.xmas{font-family:var(--disp);font-weight:400;font-size:min(24vh,17vw);animation:jelly .8s var(--pop),bob 1.6s 1s ease-in-out infinite;
+  background:linear-gradient(90deg,#FF6B8B,#FF9BC8 25%,#FFE27A 50%,#A8F0CF 75%,#99D6FF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;text-shadow:none;
+  filter:drop-shadow(clamp(3px,.5vw,6px) 0 0 var(--ink)) drop-shadow(clamp(-6px,-.5vw,-3px) 0 0 var(--ink)) drop-shadow(0 clamp(3px,.5vw,6px) 0 var(--ink)) drop-shadow(0 clamp(-6px,-.5vw,-3px) 0 var(--ink)) drop-shadow(clamp(6px,1vw,12px) clamp(6px,1vw,12px) 0 var(--ink))}
+@keyframes jelly{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:none}}
+@keyframes bob{50%{transform:translateY(-12px) rotate(-2deg)}}
+.final .n.tick{animation:beat .9s ease-out}
+@keyframes beat{0%{transform:scale(1.7) rotate(-8deg);opacity:0}35%{opacity:1}100%{transform:none}}
+.final p{margin:0;font-family:var(--disp);font-size:clamp(20px,3vw,38px);background:#fff;border:4px solid var(--ink);border-radius:999px;padding:6px 26px;box-shadow:0 6px 0 var(--ink)}
+#confetti{position:fixed;inset:0;z-index:7;pointer-events:none}
+.btn.big{font-size:clamp(48px,9vw,128px);padding:.2em 1em;background:var(--pink);color:#fff;border-width:6px;box-shadow:0 12px 0 var(--ink);animation:pop .55s var(--pop),wiggle 1.4s .6s ease-in-out infinite;
+  -webkit-text-stroke:clamp(3px,.5vw,6px) var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink)}
+@keyframes wiggle{0%,100%{rotate:0deg}25%{rotate:-3deg}75%{rotate:3deg}}
+.ask{width:min(92vw,460px);background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:24px;display:grid;gap:18px;text-align:center}
+.ask p{margin:0;font-family:var(--disp);font-size:22px}
+.ask div{display:flex;gap:14px;justify-content:center}
+.ask .btn{font-size:19px;padding:8px 22px}
+.ask .btn.no{background:#fff}
+
+/* 直式（手機、直立平板）：大卡片上下排，可以捲動 */
+@media (orientation:portrait){
+  :root{--u:1.6vw}
+  header{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 16px}
+  .ttl h1{font-size:clamp(24px,8vw,38px)}
+  .prog b{font-size:clamp(26px,8vw,40px)}
+  .stage.open{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  .say{bottom:calc(var(--u)*10)}
+  .say p{font-size:clamp(18px,5.4vw,28px)}
+  footer{right:14px;bottom:14px}
+}
+@media (prefers-reduced-motion:reduce){.card,.info,.final .n.tick,.final .n.xmas,.btn.big,.final::before{animation:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ttl">
+    <div class="eyebrow">鑽石婚號 · 12/25 聖誕夜</div>
+    <h1 class="comic">交換禮物・<em>命運扭蛋</em></h1>
+  </div>
+  <div class="prog" aria-live="polite"><b id="cnt">0 / 16</b><span id="cntSub">第一顆一定是大風吹！</span></div>
+</header>
+
+<main><div class="stage" id="stage">
+  <div class="win"><iframe id="mc" src="capsule/components/star-pull/index.html" title="命運扭蛋機" allow="autoplay"></iframe><p class="load" id="mLoad">扭蛋機準備中…</p>
+    <div class="say" id="say" hidden role="button" tabindex="0" aria-live="assertive"><p id="sDo"></p><span class="tap" id="sTap">點一下卡片，換下一位</span></div></div>
+  <div class="panel">
+    <div class="idle" id="idle" hidden>
+      <p class="kick" id="kick"></p>
+      <button class="pull" id="pull" type="button">轉扭蛋</button>
+    </div>
+    <ol class="log" id="log" hidden aria-hidden="true"></ol>
+    <section class="info" id="info" hidden aria-live="assertive">
+      <span class="tag" id="iTag"></span>
+      <h2 id="iName"></h2>
+      <p id="iDo"></p>
+      <p class="ex" id="iEx"></p>
+      <p class="nx" id="iNx"></p>
+      <button class="btn" id="iOk" type="button">做完了，換下一位</button>
+    </section>
+  </div>
+</div></main>
+
+<footer>
+  <button class="ghost" id="reset" type="button">重新開始</button>
+</footer>
+
+<div class="veil" id="veil" hidden>
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cName">
+    <span class="tag" id="cTag"></span>
+    <h2 id="cName"></h2>
+    <p id="cDo"></p>
+    <p class="ex" id="cEx"></p>
+    <p class="nx" id="cNx"></p>
+    <button class="btn" id="cOk" type="button">做完了，換下一位</button>
+  </div>
+</div>
+
+<div class="veil" id="openV" hidden>
+  <button class="btn big" id="openBtn" type="button">拆禮物</button>
+</div>
+
+<div class="final" id="final" hidden>
+  <div class="n" id="fN">3</div>
+  <p id="fP">16 張命運卡全部完成！</p>
+  <button class="btn" id="fBack" type="button" hidden>回到扭蛋機</button>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="veil" id="askV" hidden>
+  <div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="askP">
+    <p id="askP">要清空扭蛋紀錄、重新開始嗎？</p>
+    <div><button class="btn no" id="askNo" type="button">不要</button><button class="btn" id="askYes" type="button">重新開始</button></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const CARDS={
+  wind:{n:'大風吹',k:'move',t:'全場行動',d:'喊一句指令，全場照做！',e:'例如「大風吹，往右傳 3 個！」也可以喊往左傳幾格，或跟對面的人換。'},
+  left:{n:'全場左傳',k:'move',t:'全場行動',d:'沒鎖定的禮物，全部往左傳一格。',e:''},
+  spin:{n:'順時針轉傳',k:'move',t:'全場行動',d:'你喊一個數字，沒鎖定的禮物全部順時針傳那麼多格！',e:'喊幾格都可以。'},
+  swL:{n:'跟左邊換',k:'swap',t:'交換',d:'跟你左邊的人交換禮物。',e:'他被鎖定了，就往左找下一個沒鎖定的人。'},
+  swR:{n:'跟右邊換',k:'swap',t:'交換',d:'跟你右邊的人交換禮物。',e:'他被鎖定了，就往右找下一個沒鎖定的人。'},
+  opp:{n:'跟對面換',k:'swap',t:'交換',d:'跟你正對面的人交換禮物。',e:'他被鎖定了，就順時針找下一個沒鎖定的人。'},
+  force:{n:'強制交換',k:'swap',t:'交換',d:'指定任意兩個沒鎖定的人，他們的禮物強制互換！',e:'可以指定自己，也可以指定別人。'},
+  safe:{n:'安全鎖定',k:'lock',t:'鎖定',d:'你手上這份禮物鎖定！',e:'貼上貼紙，之後誰都動不了它。'},
+  hell:{n:'地獄鎖定',k:'lock',t:'鎖定',d:'指定一個人，他手上那份立刻鎖定，跑不掉了！',e:'要指定還沒鎖定的人。幫他貼上貼紙。'},
+};
+// 第一張固定大風吹，其餘 15 張
+const REST=['left','spin','spin','spin','swL','swL','swR','swR','opp','force','force','force','safe','safe','hell'];
+// 卡片在扭蛋機裡的稀有度（1–5 星），越刺激的卡開蛋特效越大
+const TIER={wind:5,left:2,spin:2,swL:3,swR:3,opp:3,force:4,safe:4,hell:5};
+const KEY='xmasGacha-v1';
+let S; // {deck:[15], log:[cardId...], n, done}
+function fresh(){const d=REST.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return{deck:d,log:[],n:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.deck)||!Array.isArray(S.log))S=fresh();
+
+const logEl=$('log');
+for(let k=0;k<16;k++){const li=document.createElement('li');li.innerHTML=`<span>${k+1}</span><b></b>`;logEl.append(li)}
+function render(){
+  logEl.querySelectorAll('li').forEach((li,k)=>{const id=S.log[k];li.className=id?CARDS[id].k:'';li.querySelector('b').textContent=id?CARDS[id].n:'';if(id&&k===S.log.length-1)li.classList.add('last')});
+  $('cnt').textContent=`${S.n} / 16`;
+  $('cntSub').textContent=S.n===0?'第一顆一定是大風吹！':S.n<16?`輪到第 ${S.n+1} 位`:'全部完成！';
+  $('kick').textContent=S.n===0?'第一顆一定是大風吹！':S.n<16?`輪到第 ${S.n+1} 位`:'全部轉完了，一起拆！';
+  const wait=busy||(ready&&!idle);
+  $('pull').disabled=wait||S.n>=16;
+  $('pull').textContent=S.n>=16?'轉完了':wait?'扭蛋中…':'轉扭蛋';
+  toMachine({type:'gift:btn',text:$('pull').textContent,disabled:$('pull').disabled});
+}
+
+// 扭蛋機（iframe）：ready 之前或載入失敗，就直接翻卡
+const mc=$('mc');let ready=false,idle=true,busy=false,pending=null,safety=null;
+function toMachine(msg){try{mc.contentWindow.postMessage(msg,'*')}catch(e){}}
+function draw(){
+  if(busy||S.n>=16||(ready&&!idle))return;
+  const id=S.n===0?'wind':S.deck[S.n-1];
+  S.n++;S.log.push(id);save();busy=true;render();unlockAudio();
+  if(ready){
+    pending=id;idle=false;sfx('crank-1');sfx('dispense-1',.5);
+    toMachine({type:'cc:pull',stars:TIER[id],toy:'fate-'+id});
+    clearTimeout(safety);safety=setTimeout(()=>{if(pending)reveal()},20000);
+  }else{sfx('crank-1');boomPart(0,null,.3);cardSfx(id,1.9);setTimeout(()=>show(id),1900)}
+}
+function reveal(inline){clearTimeout(safety);const id=pending;pending=null;if(!id)return;if(inline)showSide(id);else{cardSfx(id);show(id)}}
+function texts(id){const c=CARDS[id];return{c,nx:S.n>=16?'這是最後一張！做完後按「拆禮物」':(c.nx||''),ok:S.n>=16?'做完了':'做完了，換下一位'}}
+let shown=false;
+function showSide(id){const c=CARDS[id];
+  $('sDo').textContent=c.d;$('sTap').textContent=S.n>=16?'點一下卡片，準備拆禮物':'點一下卡片，換下一位';
+  const say=$('say');say.hidden=false;say.style.animation='none';void say.offsetWidth;say.style.animation='';shown=true;say.focus({preventScroll:true})}
+function next(){if(!shown)return;shown=false;$('say').hidden=true;document.body.classList.remove('playing');$('cOk').onclick()}
+$('say').onclick=next;
+addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(!$('veil').hidden||!$('askV').hidden||!$('final').hidden||!$('openV').hidden)return;e.preventDefault();if(shown)next();else draw()});
+$('iOk').onclick=()=>{$('info').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;$('cOk').onclick()};
+$('pull').onclick=draw;
+addEventListener('message',e=>{
+  if(e.source!==mc.contentWindow)return;const t=e.data&&e.data.type;
+  if(t==='gift:ready'){ready=true;$('mLoad').hidden=true;render()}
+  else if(t==='gift:idle'){idle=true;render()}
+  else if(t==='gift:want')draw();
+  else if(t==='gift:open'){sfx('rattle-1');boomBuild();document.body.classList.add('playing')}
+  else if(t==='gift:burst')boom(e.data.tier||3);
+  else if(t==='gift:next')next();
+  else if(t==='gift:revealed'){document.body.classList.add('playing');if(pending)cardSfx(pending);setTimeout(()=>reveal(true),300)}
+});
+let fallback=false;const baseCls=()=>fallback?'stage open':'stage';
+setTimeout(()=>{if(!ready){fallback=true;$('mLoad').textContent='扭蛋機沒有載入，一樣可以按右邊的「轉扭蛋」直接抽卡';$('idle').hidden=false;$('stage').className=baseCls()}},20000);
+
+let lastFocus=null;
+function show(id){
+  const c=CARDS[id],card=$('card');
+  card.className='card '+c.k;$('cTag').textContent=c.t;$('cName').textContent=c.n;
+  $('cDo').textContent=c.d;$('cEx').textContent=c.e;$('cEx').hidden=!c.e;
+  const nx=S.n>=16?'這是最後一張！做完後按「拆禮物」':(c.nx||'');$('cNx').textContent=nx;$('cNx').hidden=!nx;
+  $('cOk').textContent=S.n>=16?'做完了':'做完了，換下一位';
+  lastFocus=document.activeElement;$('veil').hidden=false;void card.offsetWidth;card.style.animation='none';void card.offsetWidth;card.style.animation='';
+  $('cOk').focus();
+}
+$('cOk').onclick=()=>{$('veil').hidden=true;busy=false;toMachine({type:'gift:reset'});render();if(S.n>=16)askOpen();else $('pull').focus()};
+function askOpen(){$('openV').hidden=false;$('openBtn').focus()}
+$('openBtn').onclick=()=>{$('openV').hidden=true;S.done=true;save();finale()};
+
+// 3、2、1，一起拆！
+let xmasT=null;
+function finale(){clearTimeout(xmasT);
+  const f=$('final'),n=$('fN');f.hidden=false;$('fBack').hidden=true;$('fP').textContent='16 張命運卡全部完成！';
+  const seq=['3','2','1','一起拆！'];let i=0;
+  (function step(){
+    n.textContent=seq[i];n.className='n tick'+(i===3?' go':'');void n.offsetWidth;
+    if(i<3)sfx('dz-tick-'+(i+1));else boom(5)
+    if(i===3){$('fP').textContent='最後在你手上的，就是你的禮物！';confetti();music.play();
+      xmasT=setTimeout(()=>{n.textContent='聖誕快樂';n.className='n xmas';$('fBack').hidden=false;$('fBack').focus()},1300);return}
+    i++;setTimeout(step,1000);
+  })();
+}
+$('fBack').onclick=()=>{clearTimeout(xmasT);$('final').hidden=true;stopConf();music.stop()};
+
+// 重新開始
+$('reset').onclick=()=>{$('askV').hidden=false;$('askNo').focus()};
+$('askNo').onclick=()=>{$('askV').hidden=true;$('reset').focus()};
+$('askYes').onclick=()=>{$('info').hidden=true;shown=false;document.body.classList.remove('playing');$('say').hidden=true;$('stage').className=baseCls();if(fallback)$('idle').hidden=false;S=fresh();busy=false;pending=null;if(ready)idle=false;save();render();toMachine({type:'gift:reset'});music.stop();$('askV').hidden=true;$('reset').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('askV').hidden)$('askNo').click()});
+
+// 雪
+// 視窗大小變了，彩帶畫布跟著調
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('resize',()=>sizeConf());
+
+// 彩帶
+const cc=$('confetti'),cx=cc.getContext('2d');let bits=[],confOn=false;
+function sizeConf(){cc.width=innerWidth;cc.height=innerHeight}sizeConf();
+function confetti(){if(reduce)return;const col=['#FFE27A','#FF9BC8','#A8F0CF','#99D6FF','#CDB6FF','#3d2470'];
+  bits=Array.from({length:220},()=>({x:Math.random()*cc.width,y:-20-Math.random()*cc.height*.6,vx:(Math.random()-.5)*2,vy:Math.random()*3+2,a:Math.random()*7,va:(Math.random()-.5)*.3,s:Math.random()*8+6,c:col[Math.floor(Math.random()*col.length)]}));
+  if(!confOn){confOn=true;fall()}}
+function fall(){if(!confOn)return;cx.clearRect(0,0,cc.width,cc.height);let alive=0;
+  for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.a+=b.va;if(b.y<cc.height+20)alive++;cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillStyle=b.c;cx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);cx.restore()}
+  if(alive)requestAnimationFrame(fall);else stopConf()}
+function stopConf(){confOn=false;cx.clearRect(0,0,cc.width,cc.height)}
+
+// 聖誕音樂：Jingle Bells 副歌（公版曲），用 Web Audio 合成鈴鐺音色，不需要音樂檔
+const music=(()=>{
+  let ac=null,master=null,timer=null;
+  const F={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+  const M=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+    ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
+    ['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+    ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+  const BASS=['C4','C4','C4','C4','F4','C4','D4','G4','C4','C4','C4','C4','F4','C4','G4','C4'];
+  const Q=.32;
+  function bell(t,f,d,v){
+    for(const [m,g] of [[1,1],[2,.35],[3.01,.12]]){
+      const o=ac.createOscillator(),a=ac.createGain();o.type=m===1?'triangle':'sine';o.frequency.value=f*m;
+      a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v*g,t+.01);a.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.35,d*1.4));
+      o.connect(a).connect(master);o.start(t);o.stop(t+d*1.5+.4);
+    }
+  }
+  function jingle(t){const n=Math.floor(ac.sampleRate*.08),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);
+    for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;h.type='highpass';h.frequency.value=6000;g.gain.value=.18;
+    s.connect(h).connect(g).connect(master);s.start(t)}
+  function loop(t0){
+    let t=t0;for(const [n,d] of M){bell(t,F[n],d*Q,.22);t+=d*Q}
+    const bars=(t-t0)/(4*Q);for(let i=0;i<bars;i++){const bt=t0+i*4*Q;bell(bt,F[BASS[i%BASS.length]]/2,2*Q,.12);bell(bt+2*Q,F[BASS[i%BASS.length]]/2*1.5,2*Q,.08);for(let k=0;k<8;k++)jingle(bt+k*Q/2)}
+    return t;
+  }
+  return{
+    play(){try{
+      unmuteIOS();ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+      master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
+      let end=loop(ac.currentTime+.05);const m=master;
+      timer=setInterval(()=>{if(m!==master)return;if(end-ac.currentTime<2)end=loop(end)},500);
+    }catch(e){}},
+    stop(){clearInterval(timer);if(master&&ac){const m=master;m.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>m.disconnect(),800)}master=null}
+  };
+})();
+
+let sfxAc=null,sfxOut=null;const BUF={};
+// iPhone：網頁音效預設會被側邊靜音鍵擋掉；設成 playback 就會跟音樂一樣照常出聲
+function unmuteIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+unmuteIOS();
+function unlockAudio(){try{unmuteIOS();if(!sfxAc){sfxAc=new (window.AudioContext||window.webkitAudioContext)();
+  // 音效總線：壓縮器避免爆炸聲疊太多破音
+  const c=sfxAc.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=8;c.ratio.value=8;c.attack.value=.002;c.release.value=.2;c.connect(sfxAc.destination);sfxOut=c}sfxAc.resume()}catch(e){}}
+function load(name){if(!sfxAc)return Promise.reject();if(!BUF[name])BUF[name]=fetch('capsule/sounds/'+name+(name==='fate-boom'?'.mp3':'.wav')).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>sfxAc.decodeAudioData(a,ok,no)));return BUF[name]}
+function sfx(name,delay=0,o={}){try{unlockAudio();const ac=sfxAc;
+  load(name).then(b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.gain??.9;let out=s;
+    if(o.lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;out=out.connect(f)}
+    out.connect(g).connect(sfxOut);s.start(ac.currentTime+delay)}).catch(()=>{});
+}catch(e){}}
+// 卡片出場音效（Capsule Club 擬真音效）：全場行動＝咻、交換＝夾子抓、鎖定＝封條啪；地獄鎖定再加一聲蓋子關上
+const CAT_SFX={move:'dz-file-swoosh',swap:'claw-grab',lock:'dz-seal-snap'};
+// 扭蛋爆開的過場（卡片出現之前）：fate-boom.mp3
+// 前段 0–1.17 秒是蓄力聲，扭蛋飛到前面時播；1.17 秒起是爆炸，等扭蛋真的炸開那一刻才接上，聲音和畫面對齊
+const BANG=1.17;let buildNode=null;
+function boomPart(from,dur,delay=0,gain=1){try{unlockAudio();const ac=sfxAc;
+  return load('fate-boom').then(b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=gain;s.connect(g).connect(sfxOut);
+    if(dur==null)s.start(ac.currentTime+delay,from);else s.start(ac.currentTime+delay,from,dur);return {s,g}}).catch(()=>null)}catch(e){return Promise.resolve(null)}}
+function boomBuild(){buildNode=boomPart(0,BANG)}
+function boom(tier,delay=0){
+  if(buildNode){const p=buildNode;buildNode=null;p.then(n=>{if(!n)return;const t=sfxAc.currentTime;try{n.g.gain.setTargetAtTime(0,t,.03);n.s.stop(t+.2)}catch(e){}})}
+  boomPart(BANG,undefined,delay,1);
+}
+function cardSfx(id,delay=0){sfx('toy-bounce',delay);sfx(CAT_SFX[CARDS[id].k],delay+.12);if(id==='hell')sfx('dz-lid-close',delay+.45,{rate:.8,gain:1})}
+
+render();
+if(S.n>=16&&!S.done)askOpen();
+addEventListener('pointerdown',()=>{unlockAudio();['crank-1','dispense-1','rattle-1','pop-2','pop-3','pop-4','pop-5','toy-bounce','claw-grab','dz-file-swoosh','dz-seal-snap','dz-lid-close','dz-tick-1','dz-tick-2','dz-tick-3','fate-boom'].forEach(load)},{once:true});
+</script>
+</body>
+</html>
