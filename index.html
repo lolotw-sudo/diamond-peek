@@ -212,6 +212,21 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .oMenu img{display:block;width:100%;max-width:600px;height:auto;margin:0 auto;border-radius:4px}
 .oMenu li.fixed{padding:8px 2px 8px 18px;font-size:18px}
 .oMenu fieldset{margin:0 0 10px 36px;padding:4px 12px 8px;border:1px solid var(--line);border-radius:4px;background:var(--night2)}
+.oSeat summary{cursor:pointer;padding:8px 2px;font-weight:700;font-size:18px}
+.oSeat figure{margin:0 0 18px}.oSeat figcaption{color:var(--gold);font-weight:700;margin-bottom:8px}
+.oSeat .st{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:var(--paper);color:var(--paperInk);border-radius:6px;font-size:15px;font-weight:700;line-height:1.2;padding:4px 6px}
+.oSeat .st small{font-size:11px;font-weight:400;color:#6B5E52}
+.oSeat .st.me{background:var(--gold);box-shadow:0 0 0 3px var(--night),0 0 0 5px var(--gold)}
+.oSeat .bar{display:block;background:var(--blue);border:2px solid var(--gold);border-radius:8px}
+.oSeat .lt{display:grid;grid-template:". t ." "l b r" ". o ."/auto 1fr auto;gap:6px;align-items:center}
+.oSeat .lt .bar{grid-area:b;min-height:44px}.oSeat .top{grid-area:t}.oSeat .bot{grid-area:o}.oSeat .l{grid-area:l}.oSeat .r{grid-area:r}
+.oSeat .row{display:flex;justify-content:space-around;gap:3px;padding:0 var(--pad,0)}
+.oSeat .row .st{writing-mode:vertical-rl;text-orientation:upright;flex-direction:row;padding:6px 3px;min-height:3.6em;letter-spacing:1px}
+.oSeat .row .st small{writing-mode:horizontal-tb;margin-bottom:2px}
+.oSeat .end{display:flex;flex-direction:column;gap:4px}.oSeat .end:empty{display:none}
+.oSeat .rt{position:relative;width:min(100%,270px);aspect-ratio:1;margin:0 auto}
+.oSeat .rt .bar{position:absolute;inset:24%;border-radius:50%}
+.oSeat .rt .st{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);min-width:3.4em}
 .oMenu legend{color:var(--gold);font-size:15px;font-weight:700;padding:0 4px}
 .oMenu fieldset label{min-height:44px}
 .oStat li{padding:8px 2px;border-bottom:1px dashed var(--line)}
@@ -387,6 +402,10 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   <h2 id="oTitle">預先點餐</h2>
   <div class="oTabs" id="oTabs" role="group" aria-label="選哪一餐"></div>
   <p id="oNote"></p>
+  <details class="oSeat" id="oSeat" open><summary>🪑 座位表</summary>
+    <p class="muted">先預排好的位子，上面「我是」選了名字，你的位子會亮金色。</p>
+    <div id="oSeatBody"></div>
+  </details>
   <label for="oWho">我是</label>
   <select id="oWho"><option value="">請選擇你是誰</option></select>
   <div class="oMenu" id="oMenu"></div>
@@ -870,6 +889,6 @@ $('phForm').addEventListener('submit',async e=>{
 // 列車進站（進到畫面時才開進來）
 requestAnimationFrame(()=>requestAnimationFrame(()=>$('train').classList.add('in')));
 </script>
-<script src="order.js?v=7"></script>
+<script src="order.js?v=9"></script>
 </body>
 </html>

@@ -47,6 +47,14 @@ Choice 牛小排
 寬冬粉
 素燥飯｜+20`,'side']]]]},
 ];
+// 座位表：round＝圓桌（s 從 12 點鐘方向順時針排）；long＝長桌（top 上排、bot 下排由左到右，l／r 兩頭）。
+// 寫「人」或「人:座號」（座號照餐廳的編號，沒有就不寫）
+const SEATS={
+x:[{t:'長輩桌（9 人）',k:'round',s:'dad mom yt hy wl sj popo mz lolo'},
+   {t:'孫子輩桌（7 人）',k:'round',s:'py pd pdw jd jk zj zc'}],
+l:[{t:'長桌（16 人）',k:'long',top:'pdw pd yt dad mom lolo jk jd',bot:'py hy wl sj zc zj mz popo'}],
+c:[{t:'B1 桌（9 人，盤腿位）',k:'long',l:'dad:B1-5 mom:B1-4',top:'hy:B1-3 yt:B1-2 mz:B1-1',bot:'wl:B1-6 sj:B1-7 popo:B1-8',r:'lolo:B1-9'},
+   {t:'B2 桌（7 人，盤腿位）',k:'long',top:'py:B2-6 zc:B2-7 zj:B2-8',bot:'pd:B2-3 pdw:B2-2 jd:B2-1',r:'jk:B2-9'}]};
 // ponytail: 借用總召待辦的「勾選」存檔（分頁「待辦勾選」），key＝o-餐-菜名雜湊-人，不必重新部署後端；要備註或份數時再開獨立分頁
 const EATERS=[...CAST.map(c=>[c[0],c[1]]),['popo','婆婆']],EATER=Object.fromEntries(EATERS);
 const oHash=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
@@ -71,6 +79,22 @@ function oSubBox(s){ // 勾選的鍋物底下：肉品、副餐各選一種
     rb.dataset.code=it.code;rb.onchange=()=>oPick(it,true);
     return el('label',{},rb,el('span',{},it.name+(it.price?` ${it.price}`:'')))}));
 }
+function oSeat(){ // 畫座位表；「我是」選了誰，誰的位子就亮金色
+  const me=$('oWho').value,ts=SEATS[oMeal.id]||[];
+  const seats=str=>(str||'').split(' ').filter(Boolean).map(x=>{const [id,no='']=x.split(':');
+    return el('span',{className:'st'+(id===me?' me':'')},no?el('small',{},no):'',EATER[id])});
+  const txt=str=>(str||'').split(' ').filter(Boolean).map(x=>EATER[x.split(':')[0]]).join('、');
+  $('oSeat').hidden=!ts.length;
+  $('oSeatBody').replaceChildren(...ts.map(t=>{
+    const box=el('div',{className:t.k==='round'?'rt':'lt',role:'img'});
+    if(t.k==='round'){box.setAttribute('aria-label',`${t.t}，從上方順時針：${txt(t.s)}`);
+      const ss=seats(t.s);ss.forEach((e,i)=>{const a=i/ss.length*2*Math.PI;e.style.left=50+40*Math.sin(a)+'%';e.style.top=50-40*Math.cos(a)+'%'});
+      box.append(el('i',{className:'bar'}),...ss)}
+    else{box.setAttribute('aria-label',`${t.t}，上排：${txt(t.top)}；下排：${txt(t.bot)}`+(t.l?`；左邊：${txt(t.l)}`:'')+(t.r?`；右邊：${txt(t.r)}`:''));
+      box.append(el('div',{className:'row top'},...seats(t.top)),el('div',{className:'end l'},...seats(t.l)),
+        el('i',{className:'bar'}),el('div',{className:'end r'},...seats(t.r)),el('div',{className:'row bot'},...seats(t.bot)))}
+    return el('figure',{},el('figcaption',{},t.t),box)}));
+}
 function oRender(){
   const me=$('oWho').value;
   $('oTabs').replaceChildren(...MENUS.map(m=>{const b=el('button',{type:'button'},m.tab,el('small',{},m.name));
@@ -78,6 +102,7 @@ function oRender(){
   const open=new Set([...document.querySelectorAll('#oMenu details[open]')].map(d=>d.dataset.k).filter(k=>k.startsWith(oMeal.id)));
   $('oNote').replaceChildren(oMeal.cats.length?oMeal.note:'晚餐是主廚搭配的法式料理，菜單還沒來。LOLO 跟主廚確認後會放上來。');
   if(oMeal.link)$('oNote').append(' ',el('a',{href:oMeal.link[1],target:'_blank',rel:'noopener'},oMeal.link[0]));
+  oSeat();
   for(const e of [$('oWho'),document.querySelector('label[for=oWho]'),$('oMsg')])e.hidden=!!oMeal.done;
   if(oMeal.img)$('oMenu').replaceChildren(el('a',{href:oMeal.img,target:'_blank',rel:'noopener'},
     el('img',{src:oMeal.img,width:1728,height:2304,alt:`${oMeal.name}菜單：${oItems(oMeal).map(i=>i.name).join('、')}（點一下放大）`})));
