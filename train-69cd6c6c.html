@@ -746,8 +746,14 @@ function tour(s){
     <div class="tHead"><small>阿公講古 ${s.t+1} / ${TOUR.length}</small><b>${s.title}</b></div>
     <div class="tSay">${t.say}</div><svg class="tGuide" viewBox="-10 40 140 175" role="img" aria-label="阿公">${fig(LOOK('dad',2026))}</svg>`;
 }
+// 回到遊戲票根頁時，票根要「立刻」接回去：關掉動畫、拿掉 torn、強迫重畫，下一格畫面再把動畫打開
+// （原本會慢慢飄回來；iPhone Safari 在疊加層淡入時常常不重畫 SVG，票根就停在撕開的樣子，要再點一下才恢復）
+function resetStub(){const t=$('gameTicket'),g=$('gStub');
+  g.style.transition='none';g.style.transform='none';g.style.opacity='1';t.classList.remove('torn');
+  void t.getBoundingClientRect();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition='';g.style.transform='';g.style.opacity=''}))}
 function quiz(s){
-  if(s.ov==='ovGame'){$('gStop').textContent=s.stop;$('gameTicket').classList.remove('torn');return}
+  if(s.ov==='ovGame'){$('gStop').textContent=s.stop;resetStub();return}
   if(s.ov!=='ovQuiz')return;
   const q=QS[s.q];let k=0;
   $('qid').textContent=q.id||s.q;$('qtext').textContent=q.text;$('qcap').textContent='';
