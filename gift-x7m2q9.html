@@ -87,6 +87,7 @@ main{position:fixed;inset:0;padding:0}
 .info .nx,.card .nx{font-family:var(--disp);font-size:clamp(15px,calc(var(--u)*1.9),26px);font-weight:400;color:#D0336B}
 
 /* 下方：規則提醒＋重新開始 */
+a.ghost.home{position:fixed;left:calc(var(--u)*2.4);bottom:calc(var(--u)*2.4);z-index:3;text-decoration:none;color:var(--ink);display:inline-block}
 footer{position:fixed;right:calc(var(--u)*2.4);bottom:calc(var(--u)*2.4);z-index:3}
 footer p{margin:0;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:4px 14px}
 footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--butter) 55%)}
@@ -131,6 +132,7 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
   .say{bottom:calc(var(--u)*10)}
   .say p{font-size:clamp(18px,5.4vw,28px)}
   footer{right:14px;bottom:14px}
+  a.ghost.home{left:14px;bottom:14px}
 }
 @media (prefers-reduced-motion:reduce){.card,.info,.final .n.tick,.final .n.xmas,.btn.big,.final::before{animation:none}}
 </style>
@@ -165,6 +167,7 @@ footer p b{color:var(--ink);background:linear-gradient(transparent 55%,var(--but
   </div>
 </div></main>
 
+<a class="ghost home" href="./" aria-label="回鑽石婚號月台首頁">← 回首頁</a>
 <footer>
   <button class="ghost" id="reset" type="button">重新開始</button>
 </footer>
