@@ -22,7 +22,7 @@ Choice 牛小排
 紐西蘭小羔羊`,'main'],
 ['飲料（選一種）',`茶
 咖啡`,'drink']]},
-{id:'c',tab:'12/26 中午',name:'澄石野老林',done:true,note:'大家都點好了，已經交給餐廳。下面是菜單，給大家參考。',cats:[
+{id:'c',tab:'12/26 中午',name:'澄石野老林',done:true,tally:true,note:'大家都點好了，已經交給餐廳。下面是菜單，給大家參考。',cats:[
 ['套餐（附開胃菜、茶碗蒸、湯）',`江戶浦燒鯛｜388
 關東吃飯牛｜398
 九州角煮豚（每日限量）｜438
@@ -116,7 +116,7 @@ function oRender(){
   // 統計
   const rows=oItems(oMeal).map(it=>[it,oWho(it)]).filter(r=>r[1].length).sort((a,b)=>b[1].length-a[1].length);
   const done=new Set(rows.flatMap(r=>r[1])),wait=EATERS.map(e=>e[1]).filter(n=>!done.has(n));
-  $('oStat').hidden=!oMeal.cats.length||!!oMeal.done;
+  $('oStat').hidden=!oMeal.cats.length||(!!oMeal.done&&!oMeal.tally); // tally＝點餐關了但結果照樣列出，大家才查得到自己點什麼
   $('oStatTitle').textContent=`${oMeal.tab} ${oMeal.name}：${done.size} / ${EATERS.length} 人已點`;
   $('oStatList').replaceChildren(...rows.map(([it,who])=>el('li',{},el('b',{},`${it.name} × ${who.length}`),el('small',{},EATERS.filter(([id])=>oHas(it,id)).map(([id,n])=>n+oPicked(oMeal.cats.find(c=>c.items.includes(it)),id)).join('、')))));
   $('oWait').textContent=!oReady?'':wait.length?'還沒點：'+wait.join('、'):'全員都點好了！';
