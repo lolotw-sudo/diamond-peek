@@ -48,6 +48,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);margin:0;padd
 @keyframes tear{30%{transform:translate(14px,-6px) rotate(4deg)}100%{transform:none}}
 
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--muted)}
+.bar a.home{color:var(--ink);background:#1B2133;border:1px solid #2E364D;border-radius:999px;padding:5px 14px;text-decoration:none;white-space:nowrap}
 .bar button{font:inherit;color:var(--ink);background:#1B2133;border:1px solid #2E364D;border-radius:999px;padding:5px 14px;cursor:pointer}
 .bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bar select{font:inherit;color:var(--ink);background:#1B2133;border:1px solid #2E364D;border-radius:999px;padding:4px 10px;max-width:16em}
@@ -299,6 +300,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);margin:0;padd
 </div>
 
 <div class="bar">
+  <a class="home" href="./">← 回首頁</a>
   <button type="button" id="bPrev">← 上一步</button>
   <span id="prog">1 / 14</span>
   <label>跳到 <select id="jump"></select></label>
@@ -436,8 +438,10 @@ const STEPS=[
   {key:'2010',board:1,on:R(14),tag:{seat:14,name:'兆鈞'},title:'兆鈞上車了。',sub:'這台火車已經坐滿14 個人了。'},
   // ── 互動遊戲第二站：孫子輩到齊之後。爸爸的經典台詞、新乘客（女婿）的觀察、孫子輩的爆料 ──
   {key:'2010',ov:'ovGame',stop:'第二站 · 大家眼中的阿公阿嬤'},
-  {key:'2010',ov:'ovQuiz',q:'A01'},
-  {key:'2010',ov:'ovQuiz',q:'A02'},
+  {key:'2010',ov:'ovQuiz',q:'A01a'},
+  {key:'2010',ov:'ovQuiz',q:'A01b'},
+  {key:'2010',ov:'ovQuiz',q:'A02a'},
+  {key:'2010',ov:'ovQuiz',q:'A02b'},
   {key:'2010',ov:'ovQuiz',q:'C01'},
   {key:'2010',ov:'ovQuiz',q:'C02a'},
   {key:'2010',ov:'ovQuiz',q:'C02b'},
@@ -445,8 +449,8 @@ const STEPS=[
   {key:'2010',ov:'ovQuiz',q:'C04'},
   {key:'2010',ov:'ovQuiz',q:'D05'},
   {key:'2010',ov:'ovQuiz',q:'D06'},
-  {key:'2025',st:{name:'2025',roman:'培典老婆上車',prev:'← 2010',next:'2026 →'},train:'one',alight:1,on:[],plat:G2(2025,['dad','mom','wl','sj','zc','zj','lolo','mz','jk','jd'],['yt','py',['pd!groom'],['pdw!bride'],'hy']),year:'2025 · 新家人',title:'就在去年我們又迎來了新乘客：培典老婆。',sub:'培典成為孫子輩第一個結婚的。'},
-  {key:'2025',board:1,on:R(15),tag:{seat:15,name:'培典老婆'},title:'列車成員持續增加中',sub:'阿公說：謝謝我的孫子們都參加，讓阿公阿嬤說說故事。'},
+  {key:'2025',st:{name:'2025',roman:'玉麟上車',prev:'← 2010',next:'2026 →'},train:'one',alight:1,on:[],plat:G2(2025,['dad','mom','wl','sj','zc','zj','lolo','mz','jk','jd'],['yt','py',['pd!groom'],['pdw!bride'],'hy']),year:'2025 · 新家人',title:'就在去年我們又迎來了新乘客：玉麟。',sub:'培典成為孫子輩第一個結婚的。'},
+  {key:'2025',board:1,on:R(15),tag:{seat:15,name:'玉麟'},title:'列車成員持續增加中',sub:'阿公說：謝謝我的孫子們都參加，讓阿公阿嬤說說故事。'},
   // 乘客來信範例站：LOLO 2026-10-28 說先拿掉，要恢復時把下面三行取消註解
   // {key:'letter',st:ST.letter,train:'one',on:R(15),year:'互動站 · 範例',title:'第一封乘客來信',sub:'爸媽先猜，再撕開票根揭曉。'},
   // {key:'letter',ov:'ovRed'},
@@ -581,7 +585,7 @@ function stationSVG(st,{x,k},slot,n){
 const PS=.6,DOOR=514; // 一節車廂時，左側車門的位置
 // 頭上名牌：依造型代號判斷是誰，底色用家族色
 const PU='#8A62A8',CY='#1F7FA3',GR='#6E9228'; // 怡婷家粉紫、偉立家青藍、LOLO 家黃綠（名牌底色）
-const WHO=[[/^(dad|groom)/,'爸爸','#2B4A7E'],[/^(mom|bride)/,'媽媽','#8E2A3A'],[/^yt/,'怡婷',PU],[/^hy/,'翰毅',PU],[/^pdw/,'培典老婆',PU],[/^pd/,'培典',PU],[/^py/,'培元',PU],
+const WHO=[[/^(dad|groom)/,'爸爸','#2B4A7E'],[/^(mom|bride)/,'媽媽','#8E2A3A'],[/^yt/,'怡婷',PU],[/^hy/,'翰毅',PU],[/^pdw/,'玉麟',PU],[/^pd/,'培典',PU],[/^py/,'培元',PU],
   [/^wl/,'偉立',CY],[/^sj/,'淑娟',CY],[/^zc/,'兆宸',CY],[/^zj/,'兆鈞',CY],[/^lolo/,'LOLO',GR],[/^mz/,'名璋',GR],[/^jk/,'敬凱',GR],[/^jd/,'敬達',GR]];
 function nameTag(k,x,feet=500,ps=PS,lift=0,below=false){const w=WHO.find(([re])=>re.test(k));if(!w)return'';const sp=SPEC(k),H=sp.stage==='baby'?80:STAGES[sp.stage].H,
   top=feet-(H+18)*ps-lift,tw=w[1]==='LOLO'?42:w[1].length*13+10;
@@ -648,32 +652,39 @@ function paint(s){ // 直接套用某一步的狀態（不做動畫）
 // ── 互動遊戲：題目資料。rows＝[答案, [[人, 點剪影時底部的補充], ...]]，同一列＝寫了相同答案的人 ──
 const QS={ // hero 版面：主角人偶放大在左、名字在右，不顯示投票人
 
-  B01:{text:'小時候全家出門，幾乎每次都會發生的事',rows:[['爸爸不見了',[['yt','']]],['大的叫，小的哭',[['lolo','']]]]},
-  B02:{text:'回想小時候一起吃飯，腦中浮現的畫面',rows:[['爸爸一直講辦公室的人事物',[['yt','']]],['爬上桌子偷吃菜，而且老爸都用手、不用筷子；老哥偷吃雞肉之後，會把雞肉排好',[['lolo','']]]]},
-  B03:{text:'家裡從小看到現在，好像一直沒變過的東西',rows:[['畫卷「誠」——它變形了都沒人管',[['yt','']]],['以前是鋼琴，現在是老爸房間的那個化妝衣櫃',[['lolo','']]]]},
-  A01:{text:'爸爸（阿公）最常講的一句話',rows:[
+  B01:{text:'小時候全家出門，幾乎每次都會發生的事',rows:[['爸爸不見了',[['yt',''],['wl','爸爸是好奇寶寶，對什麼都有興趣，然後就不見了。都很克制不會亂買——除了突然出現在客廳的那一尊鐘乳石柱']]],['大的叫，小的哭',[['lolo','']]]]},
+  B02:{text:'回想小時候一起吃飯，腦中浮現的畫面',rows:[['爸爸一直講辦公室的人事物',[['yt','']]],['爬上桌子偷吃菜，而且老爸都用手、不用筷子；老哥偷吃雞肉之後，會把雞肉排好',[['lolo','']]],['等爸爸慢跑回來，才可以開動',[['wl','']]]]},
+  B03:{text:'家裡從小看到現在，好像一直沒變過的東西',rows:[['畫卷「誠」——它變形了都沒人管',[['yt','']]],['以前是鋼琴，現在是老爸房間的那個化妝衣櫃',[['lolo','']]],['魚池，生生不息（我家的魚是吃狗飼料長大的）',[['wl','']]]]},
+  A01a:{id:'A01',text:'爸爸（阿公）最常講的一句話（1/2）',rows:[
     ['有這麼嚴重嗎？',[['jk','有這麼嚴重的時候'],['jd','覺得事情沒有很嚴重的時候'],['mz','被 LOLO challenge 的時候']]],
     ['你有這個爸爸，要覺得很榮幸／很驕傲',[['lolo','不管講到什麼，最後都會繞回老爸的功績，然後就接這句'],['hy','吃飯的時候']]],
     ['我再講一句就好',[['zc','分享讀書心得，或在教我們要做什麼事的時候']]],
     ['XXX，來，阿公有話要跟你說。來坐這裡～',[['py','阿公有話想跟我說的時候']]],
-    ['阿公看到你們，就很開心',[['pd','見到的第一面']]],
+    ['阿公看到你們，就很開心',[['pd','見到的第一面']]]]},
+  A01b:{id:'A01',text:'爸爸（阿公）最常講的一句話（2/2）',rows:[
     ['哎喲，怎麼那麼臭屁',[['zj','我教阿公一些常識，或給他看我打籃球的影片']]],
-    ['很強',[['yt','稱讚別人的時候']]]]},
-  A02:{text:'爸爸（阿公）一開口，會講到什麼程度？',rows:[ // 順序由 LOLO 指定，「灌醉」壓軸
+    ['很強',[['yt','稱讚別人的時候']]],
+    ['all happy',[['wl','會議的結尾就是 all happy，再加上一句「這個就是我發明的名言」']]],
+    ['敬 All Lady',[['sj','家人們聚餐的時候']]]]},
+  A02a:{id:'A02',text:'爸爸（阿公）一開口，會講到什麼程度？（1/2）',rows:[
+    // 順序由 LOLO 指定，「灌醉」壓軸
     ['講到天荒地老',[['yt','經典案例：太多了'],['jd','']]],
     ['從盤古開天，到宇宙盡頭',[['jk','']]],
     ['只要不打斷他，可以說一整天',[['zj','']]],
     ['停不下來',[['pd','經典案例：講古']]],
     ['沒有叫停，他不會停',[['lolo','「我講兩件事就好，第一…（5 分鐘）第二…（10 分鐘）第三齁～再講兩分鐘就好（15 分鐘）」']]],
-    ['會講到很深，可以講半個小時以上',[['zc','']]],
+    ['會講到很深，可以講半個小時以上',[['zc','']]]]},
+  A02b:{id:'A02',text:'爸爸（阿公）一開口，會講到什麼程度？（2/2）',rows:[
     ['起承轉合，完整說完',[['mz','經典案例：中華電信發展史']]],
     ['大家點頭',[['hy','經典案例：最年輕的三百八']]],
+    ['小孩子打完一場手遊，他都還沒停',[['wl','任何事情都可以講很久，看到電視上發生的事，就能延伸出很長一篇']]],
+    ['非常詳盡',[['sj','經典案例：小時候養羊']]],
     ['需要把阿公灌醉讓他睡著，才能結束話題～',[['py','']]]]},
   C01:{text:'剛加入這一家時，「原來他們家是這樣相處的」',rows:[['養狗',[['hy','']]],['原來 LOLO 在家講話這麼有恃無恐',[['mz','']]]]},
-  C02a:{id:'C02',text:'第一次見到爸爸，覺得他是什麼樣的人？',rows:[['正派',[['hy','現在有沒有改變？沒有']]],['在外面很有威嚴，一回到家就被女兒吃定的寵女老爸',[['mz','現在有沒有改變？沒']]]]},
-  C02b:{id:'C02',text:'第一次見到媽媽，覺得她是什麼樣的人？',rows:[['賢慧',[['hy','']]],['有智慧、很聰明、廚藝好——選她女兒就對了 ❤️',[['mz','']]]]},
-  C03:{text:'爸爸媽媽有沒有一種很固定的相處模式？',rows:[['爸爸講爸爸的話，媽媽做媽媽的事',[['hy','']]],['夫唱婦隨',[['mz','']]]]},
-  C04:{text:'加入這個家之後，發現這一家特別重要的事',rows:[['節日聚會',[['hy','']]],['包容尊重',[['mz','']]]]},
+  C02a:{id:'C02',text:'第一次見到爸爸，覺得他是什麼樣的人？',rows:[['正派',[['hy','現在有沒有改變？沒有']]],['在外面很有威嚴，一回到家就被女兒吃定的寵女老爸',[['mz','現在有沒有改變？沒']]],['親切和善，擁有豐富知識的好爸爸',[['sj','現在有沒有改變？沒有']]]]},
+  C02b:{id:'C02',text:'第一次見到媽媽，覺得她是什麼樣的人？',rows:[['賢慧',[['hy','']]],['有智慧、很聰明、廚藝好——選她女兒就對了 ❤️',[['mz','']]],['愛家人又盡責的好媽媽',[['sj','']]]]},
+  C03:{text:'爸爸媽媽有沒有一種很固定的相處模式？',rows:[['爸爸講爸爸的話，媽媽做媽媽的事',[['hy','']]],['夫唱婦隨',[['mz','']]],['固定晚上一起吃飯',[['sj','']]]]},
+  C04:{text:'加入這個家之後，發現這一家特別重要的事',rows:[['節日聚會',[['hy','']]],['包容尊重',[['mz','']]],['不鋪張、不浪費',[['sj','']]]]},
   D05:{text:'只有跟阿公阿嬤在一起，才會發生的事',rows:[
     ['阿公會自己到處走走看看，讓阿嬤找不到',[['pd','']]],
     ['阿公可以吃到阿嬤切好的水果',[['zj','']]],
@@ -740,8 +751,14 @@ function tour(s){
     <div class="tHead"><small>阿公講古 ${s.t+1} / ${TOUR.length}</small><b>${s.title}</b></div>
     <div class="tSay">${t.say}</div><svg class="tGuide" viewBox="-10 40 140 175" role="img" aria-label="阿公">${fig(LOOK('dad',2026))}</svg>`;
 }
+// 回到遊戲票根頁時，票根要「立刻」接回去：關掉動畫、拿掉 torn、強迫重畫，下一格畫面再把動畫打開
+// （原本會慢慢飄回來；iPhone Safari 在疊加層淡入時常常不重畫 SVG，票根就停在撕開的樣子，要再點一下才恢復）
+function resetStub(){const t=$('gameTicket'),g=$('gStub');
+  g.style.transition='none';g.style.transform='none';g.style.opacity='1';t.classList.remove('torn');
+  void t.getBoundingClientRect();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition='';g.style.transform='';g.style.opacity=''}))}
 function quiz(s){
-  if(s.ov==='ovGame'){$('gStop').textContent=s.stop;$('gameTicket').classList.remove('torn');return}
+  if(s.ov==='ovGame'){$('gStop').textContent=s.stop;resetStub();return}
   if(s.ov!=='ovQuiz')return;
   const q=QS[s.q];let k=0;
   $('qid').textContent=q.id||s.q;$('qtext').textContent=q.text;$('qcap').textContent='';
@@ -750,7 +767,7 @@ function quiz(s){
       `<div class="cameo"><div class="cbubble">${c.say}</div><svg viewBox="-10 40 140 175" aria-hidden="true"><defs><filter id="silC"><feFlood flood-color="#0E1630"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs><g filter="url(#silC)">${fig(LOOK(c.id,2026),['body','bottom','top','hair','acc'])}</g></svg><span class="ctag">新角色登場</span></div>`:'');
     return}
   const n=q.rows.length;
-  const B=$('qbody');B.style.cssText=`--fs:${n<2?4.4:n<4?3:n>7?2.1:n>6?2.3:2.6}cqw;--hs:${n<2?9:n<4?7.5:n>7?4.4:n>6?5.2:5.8}cqw;--gap:${n>5?.6:1.4}cqw;--n:${Math.max(...q.rows.map(r=>r[1].length))}`;
+  const B=$('qbody');B.style.cssText=`--fs:${n<2?4.4:n<4?3:n>10?1.55:n>9?1.8:n>7?2.1:n>6?2.3:n>4?2.9:3.1}cqw;--hs:${n<2?9:n<4?7.5:n>10?3.2:n>9?3.7:n>7?4.4:n>6?5.2:n>4?6.2:6.6}cqw;--gap:${n>10?.25:n>9?.35:n>5?.6:1.4}cqw;--n:${Math.max(...q.rows.map(r=>r[1].length))}`;
   B.innerHTML=`<ol id="qrows">${q.rows.map(([a,ps],r)=>`<li style="animation-delay:${r*.15}s"><div class="ans">${a}</div><div class="who">${ps.map(([id,note])=>{const [,nm,c]=nameOf(id);
       return `<button type="button" data-nm="${nm}" data-note="${note}" aria-label="揭曉是誰寫的">${bust(id,k++)}<span class="q">?</span><span class="tg" style="background:${c}">${nm}</span></button>`}).join('')}</div></li>`).join('')}</ol>`;
 }
@@ -860,7 +877,7 @@ const back=()=>go(cur-1); // 往回一律直接跳，不播轉場
 // 跳頁選單（測試用）：選項文字＝頁碼＋那一頁在做什麼；網址 #p23 可直接開在第 23 頁
 const OVNAME={ // 跳頁選單用
 ovCover:'封面',ovBlue:'藍票',ovRed:'紅票範例',ovGame:'遊戲票根'};
-$('jump').innerHTML=STEPS.map((s,i)=>`<option value="${i}">${i+1}．${s.q?'遊戲 '+s.q:OVNAME[s.ov]||(s.year+' '+s.title)}</option>`).join('');
+$('jump').innerHTML=STEPS.map((s,i)=>`<option value="${i}">${i+1}．${s.q?'遊戲 '+(QS[s.q].id||s.q)+(/^[AB]0\d[ab]$/.test(s.q)?(s.q.endsWith('a')?'（1/2）':'（2/2）'):''):OVNAME[s.ov]||(s.year+' '+s.title)}</option>`).join('');
 $('jump').addEventListener('change',e=>{go(+e.target.value);e.target.blur()});
 
 

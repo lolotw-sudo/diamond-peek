@@ -190,7 +190,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .fate ul{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.7}
 .fate small{color:var(--muted)}
 .xgift .go{display:flex;justify-content:space-between;gap:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:900;font-size:19px;padding:12px 16px;border-radius:4px}
-.clap{display:block;margin:0 auto 10px;background:none;border:0;font-size:30px;cursor:pointer;line-height:1;opacity:.55;-webkit-tap-highlight-color:transparent}
+.clap{display:block;margin:0 auto 10px;background:none;border:0;font-size:30px;cursor:pointer;line-height:1;opacity:.55;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform 1.2s linear,opacity .2s}
+.clap.hold{transform:scale(1.6);opacity:1}
 /* ── 預先點餐 ── */
 .order{padding-top:36px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .order h2{font-size:26px}.order h3{font-size:20px}
@@ -359,7 +360,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
       <ol>
         <li class="key"><time>08:30</time><span>重慶南路<small>上車：阿公、阿嬤、偉立一家（6 人）</small></span></li>
         <li class="key"><time>08:45</time><span>泉州街<small>上車：LOLO 一家＋婆婆（5 人）</small></span></li>
-        <li class="key"><time>10:00</time><span>新竹<small>上車：怡婷、培典和老婆（3 人）</small></span></li>
+        <li class="key"><time>10:00</time><span>新竹<small>上車：怡婷、培典、玉麟（3 人）</small></span></li>
         <li><time>12:15</time><span>水里・行水餐坊午餐<small>家庭合菜，翰毅和培元直接在餐廳等我們，到這一站全員 16 人到齊 · <a href="https://maps.google.com/?cid=9948719623786697331" target="_blank" rel="noopener">📍 地圖</a> · <a href="#order">🍽 看菜單</a></small></span></li>
         <li><time>14:00</time><span>水里蛇窯・手作體驗<small>全家一起捏陶，作品燒好再寄回家 · <a href="https://www.snakekiln.com.tw/" target="_blank" rel="noopener">園區網站</a></small></span></li>
         <li class="key"><time>16:00</time><span>抵達水里里山村（德川森態旅館）<small>入住 · <a href="https://www.youtube.com/shorts/15EI8Da_JJQ" target="_blank" rel="noopener">▶ 先看飯店影片</a> · <a href="rooms.html">🛏 房間配置</a></small></span></li>
@@ -391,8 +392,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   </ol>
   <div class="fate">
     <div><h3>全場行動</h3><ul><li>大風吹 ×1</li><li>全場左傳 ×1<small>：沒鎖定的禮物往左傳一格</small></li><li>順時針轉傳 ×3<small>：你喊幾格就傳幾格</small></li></ul></div>
-    <div><h3>交換</h3><ul><li>跟左邊換 ×2、跟右邊換 ×2</li><li>跟對面換 ×1</li><li>強制交換 ×3<small>：指定任意兩個沒鎖定的人互換</small></li></ul></div>
-    <div><h3>鎖定</h3><ul><li>安全鎖定 ×2<small>：你手上這份，誰都動不了</small></li><li>地獄鎖定 ×1<small>：指定一個人，他那份立刻鎖死</small></li></ul></div>
+    <div><h3>交換</h3><ul><li>跟左邊換 ×2、跟右邊換 ×2</li><li>跟對面換 ×1</li><li>強制交換 ×1<small>：指定任意兩個沒鎖定的人互換</small></li></ul></div>
+    <div><h3>鎖定</h3><ul><li>安全鎖定 ×4<small>：卡先收好，之後任何時候都能發動，鎖住你當下手上那份</small></li><li>地獄鎖定 ×1<small>：指定一個人，他那份立刻鎖死</small></li></ul></div>
   </div>
   <p class="muted">鎖定的禮物貼上貼紙，之後轉傳和交換都跳過它；要換的人被鎖定了，就往同方向找下一個沒鎖定的人。</p>
   <a class="go" href="gift-x7m2q9.html">先去看看命運扭蛋機<span>→</span></a>
@@ -447,7 +448,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   </div>
   <h2>當天流程與暗號</h2>
   <div class="todo" id="flow"><p class="muted">載入中…</p></div>
-  <p class="note">首頁最下面的 👏 連點 11 下就會來到這裡。轉網址給阿公阿嬤時，請用首頁網址。</p>
+  <p class="note">首頁最下面的 👏 按住不放約 1 秒（電腦用滑鼠右鍵點一下）就會來到這裡。轉網址給阿公阿嬤時，請用首頁網址。</p>
 </section>
 
 <section class="platform" data-v="board" aria-labelledby="plTitle">
@@ -497,6 +498,10 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+// 改名：「培典老婆」現在叫玉麟。舊的留言、照片、愛心、待辦留言都是用舊名字存的，讀進來時一律換成新名字
+const RENAME={'培典老婆':'玉麟'},NM=n=>RENAME[n]||n;
+const normHearts=h=>{const o={};for(const [k,v] of Object.entries(h||{}))o[NM(k)]=(o[NM(k)]||0)+v;return o};
+for(const k of ['me','todoName']){const v=store.get(k,'');if(RENAME[v])store.set(k,RENAME[v])}
 
 // ── 分頁：底部選單切換（同一個檔案，用網址 # 決定顯示哪一頁）。#zongzhao＝總召車廂，不在選單裡 ──
 const VIEWS={'#tt':'tt','#order':'order','#board':'board','#photos':'photos','#zongzhao':'crew'};
@@ -522,14 +527,14 @@ function renderTodo(){
         const j=await todoPost({action:'toggle',key,on});cb.disabled=false;if(!j)cb.checked=!on});
       label.append(cb,txt);li.append(label);ul.append(li)}
     sec.append(h,ul);box.append(sec)}
-  const sel=$('todoName');for(const n of ['怡婷','翰毅','培元','培典','培典老婆','偉立','淑娟','兆宸','兆鈞','LOLO','名璋','敬凱','敬達'])sel.append(new Option(n,n));
+  const sel=$('todoName');for(const n of ['怡婷','翰毅','培元','培典','玉麟','偉立','淑娟','兆宸','兆鈞','LOLO','名璋','敬凱','敬達'])sel.append(new Option(n,n));
   sel.value=store.get('todoName','');
   loadTodo();
 }
 function showTodo(j){
   const on=new Set(j.checked);for(const cb of todoBoxes()){cb.checked=on.has(cb.dataset.key);cb.disabled=false}
   $('todoNotes').replaceChildren(...j.comments.map(c=>{const li=document.createElement('li'),m=document.createElement('small');
-    m.textContent=c.name+'・'+new Date(c.time).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+    m.textContent=NM(c.name)+'・'+new Date(c.time).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
     li.append(m,c.text);return li}));
 }
 async function loadTodo(){
@@ -598,10 +603,14 @@ function phase(){
 }
 phase();setInterval(phase,30000);
 
-// ── 首頁的 👏：連點 11 下（每下間隔 2 秒內）打開總召車廂 ──
-{let n=0,last=0;$('clap').onclick=e=>{const t=Date.now();n=t-last<2000?n+1:1;last=t;
-  e.currentTarget.animate?.([{transform:'scale(1.3)'},{transform:'none'}],{duration:200});
-  if(n>=11){n=0;location.hash='#zongzhao'}}}
+// ── 首頁的 👏：按住約 1.2 秒（手機長按），或滑鼠右鍵，打開總召車廂 ──
+// 原本是連點 11 下，但手機連點會觸發網頁放大，所以改成長按
+{const c=$('clap');let tm=null;const open=()=>{clear();location.hash='#zongzhao'};
+  const clear=()=>{clearTimeout(tm);tm=null;c.classList.remove('hold')};
+  c.addEventListener('pointerdown',e=>{if(e.button===2)return;clear();c.classList.add('hold');tm=setTimeout(open,1200)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>c.addEventListener(ev,clear));
+  c.addEventListener('contextmenu',e=>{e.preventDefault();open()});
+  c.addEventListener('click',()=>c.animate?.([{transform:'scale(1.3)'},{transform:'none'}],{duration:200}))}
 
 // ── 星星（固定種子，每次位置一樣）──
 {let r=7,h='';const rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<70;i++)h+=`<circle cx="${(rnd()*800).toFixed(1)}" cy="${(172+rnd()*210).toFixed(1)}" r="${(rnd()*1.4+.4).toFixed(1)}" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`;$('stars').innerHTML=h}
@@ -627,7 +636,7 @@ function LOOK(id,y){
   return sp}
 const PU='#8A62A8',CY='#1F7FA3',GR='#6E9228';
 // 月台排法：怡婷家｜阿公阿嬤｜偉立家｜LOLO 家；seat＝車窗編號（依上車順序，同遊戲）
-const CAST=[['pdw','培典老婆',PU,15],['pd','培典',PU,8],['py','培元',PU,7],['hy','翰毅',PU,6],['yt','怡婷',PU,3],
+const CAST=[['pdw','玉麟',PU,15],['pd','培典',PU,8],['py','培元',PU,7],['hy','翰毅',PU,6],['yt','怡婷',PU,3],
   ['dad','阿公','#2B4A7E',1],['mom','阿嬤','#8E2A3A',2],
   ['wl','偉立',CY,4],['sj','淑娟',CY,12],['zc','兆宸',CY,13],['zj','兆鈞',CY,14],
   ['lolo','LOLO',GR,5],['mz','名璋',GR,9],['jk','敬凱',GR,10],['jd','敬達',GR,11]];
@@ -662,7 +671,7 @@ async function call(body){
   if(!r.ok)throw new Error('連線失敗（'+r.status+'）');
   const j=await r.json();if(!j.ok)throw new Error(j.error||'送不出去');
   if(j.board!=='platform'){ready=false;return demo}
-  ready=true;if(j.hearts){HEARTS=j.hearts;heartsReady=true;showLoves()}return j.messages;
+  ready=true;if(j.hearts){HEARTS=normHearts(j.hearts);heartsReady=true;showLoves()}return (j.messages||[]).map(m=>({...m,name:NM(m.name)}));
 }
 
 const fmt=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -794,7 +803,7 @@ async function flush(){
   if(!heartsReady)return; // 後端還沒更新：愛心只留在這支手機上
   const batch=pending;pending={};
   for(const [name,n] of Object.entries(batch))for(let left=n;left>0;left-=30){
-    try{const r=await fetch(API,{method:'POST',body:JSON.stringify({board:'platform',action:'heart',name,n:Math.min(30,left)})});const j=await r.json();if(j.ok&&j.hearts)HEARTS=j.hearts;else throw 0}
+    try{const r=await fetch(API,{method:'POST',body:JSON.stringify({board:'platform',action:'heart',name,n:Math.min(30,left)})});const j=await r.json();if(j.ok&&j.hearts)HEARTS=normHearts(j.hearts);else throw 0}
     catch{pending[name]=(pending[name]||0)+Math.min(30,left)} // 沒送成功就留著下次一起送
   }
   showLoves();
@@ -836,7 +845,7 @@ const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(
 const phWhen=t=>t.replace(/^\d{4}(\d\d)(\d\d)-(\d\d)(\d\d).*/,(_,m,d,h,mi)=>`${+m}/${+d} ${h}:${mi}`);
 function phShow(j){
   const n=Object.values(j.counts||{}).reduce((a,b)=>a+b,0);$('phCount').textContent=n?`目前收到 ${n} 張照片，謝謝大家！點照片可以放大。`:'';
-  PHOTOS=j.photos||[];
+  PHOTOS=(j.photos||[]).map(p=>({...p,name:NM(p.name)}));
   $('wall').replaceChildren(...PHOTOS.slice(0,phShown).map((p,i)=>{const li=document.createElement('li'),b=document.createElement('button'),img=document.createElement('img'),s=document.createElement('span');
     b.type='button';b.setAttribute('aria-label',`${p.name} 傳的照片，放大`);img.src=thumb(p.id,400);img.alt='';img.loading='lazy';s.textContent=p.name;
     b.onclick=()=>phOpen(i);b.append(img,s);li.append(b);return li}));
