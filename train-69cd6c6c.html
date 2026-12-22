@@ -447,8 +447,8 @@ const STEPS=[
   {key:'2010',ov:'ovQuiz',q:'C04'},
   {key:'2010',ov:'ovQuiz',q:'D05'},
   {key:'2010',ov:'ovQuiz',q:'D06'},
-  {key:'2025',st:{name:'2025',roman:'培典老婆上車',prev:'← 2010',next:'2026 →'},train:'one',alight:1,on:[],plat:G2(2025,['dad','mom','wl','sj','zc','zj','lolo','mz','jk','jd'],['yt','py',['pd!groom'],['pdw!bride'],'hy']),year:'2025 · 新家人',title:'就在去年我們又迎來了新乘客：培典老婆。',sub:'培典成為孫子輩第一個結婚的。'},
-  {key:'2025',board:1,on:R(15),tag:{seat:15,name:'培典老婆'},title:'列車成員持續增加中',sub:'阿公說：謝謝我的孫子們都參加，讓阿公阿嬤說說故事。'},
+  {key:'2025',st:{name:'2025',roman:'玉麟上車',prev:'← 2010',next:'2026 →'},train:'one',alight:1,on:[],plat:G2(2025,['dad','mom','wl','sj','zc','zj','lolo','mz','jk','jd'],['yt','py',['pd!groom'],['pdw!bride'],'hy']),year:'2025 · 新家人',title:'就在去年我們又迎來了新乘客：玉麟。',sub:'培典成為孫子輩第一個結婚的。'},
+  {key:'2025',board:1,on:R(15),tag:{seat:15,name:'玉麟'},title:'列車成員持續增加中',sub:'阿公說：謝謝我的孫子們都參加，讓阿公阿嬤說說故事。'},
   // 乘客來信範例站：LOLO 2026-10-28 說先拿掉，要恢復時把下面三行取消註解
   // {key:'letter',st:ST.letter,train:'one',on:R(15),year:'互動站 · 範例',title:'第一封乘客來信',sub:'爸媽先猜，再撕開票根揭曉。'},
   // {key:'letter',ov:'ovRed'},
@@ -583,7 +583,7 @@ function stationSVG(st,{x,k},slot,n){
 const PS=.6,DOOR=514; // 一節車廂時，左側車門的位置
 // 頭上名牌：依造型代號判斷是誰，底色用家族色
 const PU='#8A62A8',CY='#1F7FA3',GR='#6E9228'; // 怡婷家粉紫、偉立家青藍、LOLO 家黃綠（名牌底色）
-const WHO=[[/^(dad|groom)/,'爸爸','#2B4A7E'],[/^(mom|bride)/,'媽媽','#8E2A3A'],[/^yt/,'怡婷',PU],[/^hy/,'翰毅',PU],[/^pdw/,'培典老婆',PU],[/^pd/,'培典',PU],[/^py/,'培元',PU],
+const WHO=[[/^(dad|groom)/,'爸爸','#2B4A7E'],[/^(mom|bride)/,'媽媽','#8E2A3A'],[/^yt/,'怡婷',PU],[/^hy/,'翰毅',PU],[/^pdw/,'玉麟',PU],[/^pd/,'培典',PU],[/^py/,'培元',PU],
   [/^wl/,'偉立',CY],[/^sj/,'淑娟',CY],[/^zc/,'兆宸',CY],[/^zj/,'兆鈞',CY],[/^lolo/,'LOLO',GR],[/^mz/,'名璋',GR],[/^jk/,'敬凱',GR],[/^jd/,'敬達',GR]];
 function nameTag(k,x,feet=500,ps=PS,lift=0,below=false){const w=WHO.find(([re])=>re.test(k));if(!w)return'';const sp=SPEC(k),H=sp.stage==='baby'?80:STAGES[sp.stage].H,
   top=feet-(H+18)*ps-lift,tw=w[1]==='LOLO'?42:w[1].length*13+10;
