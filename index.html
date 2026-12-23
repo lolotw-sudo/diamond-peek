@@ -115,12 +115,18 @@ button{font:inherit}
 .wall img{width:100%;height:100%;object-fit:cover;display:block}
 .wall span{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:10px 6px 4px;text-align:left}
 .wall button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wall li{position:relative}
+.wall .phHeart{position:absolute;top:4px;right:4px;width:auto;min-width:44px;height:40px;aspect-ratio:auto;padding:0 9px;border-radius:999px;background:rgba(5,8,16,.6);color:#fff;font:inherit;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums}
+.phHeart[aria-pressed="true"]{color:#FF8FA0!important}
 .more{justify-self:center;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:4px;padding:6px 16px;font:inherit;cursor:pointer}
 #phBig{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
 #phBig::backdrop{background:rgba(5,8,16,.92)}
-#phBig img{display:block;max-width:96vw;max-height:84vh;margin:auto;border-radius:4px}
-#phBig p{color:var(--ink);text-align:center;margin:8px 0 0;display:flex;gap:16px;justify-content:center;align-items:center}
-#phBig button{background:var(--gold);color:var(--night);border:0;border-radius:4px;font:inherit;font-weight:700;padding:6px 14px;cursor:pointer}
+#phBig img{display:block;max-width:96vw;max-height:76vh;margin:auto;border-radius:4px}
+#phBig p{color:var(--ink);text-align:center;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center}
+#phBig button{background:var(--gold);color:var(--night);border:0;border-radius:4px;font:inherit;font-weight:700;padding:6px 14px;min-height:40px;cursor:pointer}
+#phBig .phHeart,#phBig #phDel{background:#1B2133;color:#fff;border:1px solid #56607E}
+#phBig #phDel.sure{background:#B3261E;border-color:#B3261E}
+#phBigMsg{flex-basis:100%;color:#FFB4AB}#phBigMsg:empty{display:none}
 .strip{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;background-attachment:local;background-color:#0B1733;
   /* 由上到下：月台地面｜遠山｜星星｜夜空到地平線的晚霞（跟開場同一片天） */
   background-image:linear-gradient(to bottom,transparent calc(100% - 46px),#E7DFCC calc(100% - 46px),#E7DFCC calc(100% - 36px),#8A7457 calc(100% - 36px)),
@@ -479,13 +485,14 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
       <div class="sendrow"><span class="status" id="phStatus" role="status"></span><button class="send" id="phSend" type="submit">上傳</button></div>
     </form>
     <p class="muted" id="phCount"></p>
+    <p class="muted" id="phTip" hidden>喜歡哪張就按 ♥，愛心多的會優先剪進紀念影片。傳錯了？上面選好「我是」，再點開自己的照片就能刪除。</p>
     <ul class="wall" id="wall" aria-label="大家上傳的照片"></ul>
     <button class="more" id="phMore" type="button" hidden>看更多照片</button>
     <p id="phAlbum" hidden>有拍<b>影片</b>、或想保留原始畫質？<a id="phAlbumLink" target="_blank" rel="noopener">丟進 Google 共用相簿 →</a><small class="muted">（需要登入 Google 帳號）</small></p>
   </section>
   <footer class="muted"><button class="clap" id="clap" type="button" data-v="home" aria-label="拍拍手">👏</button>鑽石婚號 · 下一站 2026.12.25 車埕</footer>
 </div>
-<dialog id="phBig" aria-label="放大的照片"><img id="phBigImg" alt=""><p><span id="phBigCap"></span><button type="button" id="phPrev" aria-label="上一張">‹</button><button type="button" id="phNext" aria-label="下一張">›</button><button type="button" id="phClose">關閉</button></p></dialog>
+<dialog id="phBig" aria-label="放大的照片"><img id="phBigImg" alt=""><p><span id="phBigCap"></span><button type="button" id="phPrev" aria-label="上一張">‹</button><button type="button" id="phNext" aria-label="下一張">›</button><button type="button" id="phBigHeart" class="phHeart" hidden></button><button type="button" id="phDel" hidden>刪除</button><button type="button" id="phClose">關閉</button><span id="phBigMsg" role="status"></span></p></dialog>
 <nav class="tabs" aria-label="網站選單">
   <a href="#">首頁</a>
   <a href="#tt">時刻表</a>
@@ -840,15 +847,31 @@ for(const [,name] of CAST)phWho.add(new Option(name,name));
 phWho.value=store.get('me','');
 if(ALBUM){$('phAlbumLink').href=ALBUM;$('phAlbum').hidden=false}
 // 照片牆：縮圖走 Google 雲端硬碟的公開縮圖網址；一次先放 60 張，按「看更多」再加
-let PHOTOS=[],phShown=60,phAt=0;
+let PHOTOS=[],phShown=60,phAt=0,phV=0; // phV：後端版本，2 以上才有愛心和刪除（還沒部署新版時按鈕不出現）
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
 const phWhen=t=>t.replace(/^\d{4}(\d\d)(\d\d)-(\d\d)(\d\d).*/,(_,m,d,h,mi)=>`${+m}/${+d} ${h}:${mi}`);
+// 愛心：一支手機對一張照片按一次，再按一次收回；後端只存總數，不記是誰
+const phLiked=store.get('phLiked',{}),phPost=async b=>{const j=await(await fetch(PHOTO_API,{method:'POST',body:JSON.stringify(b)})).json();if(!j.ok)throw{say:j.error};return j};
+function phPaint(b,p){const on=!!phLiked[p.id];b.textContent=`${on?'♥':'♡'} ${p.h||0}`;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',`喜歡這張照片，目前 ${p.h||0} 個愛心`);b.dataset.pid=p.id}
+const phSync=p=>document.querySelectorAll('.phHeart').forEach(b=>{if(b.dataset.pid===p.id)phPaint(b,p)});
+const phBusy=new Set();
+async function phLike({id}){
+  if(phBusy.has(id))return;phBusy.add(id);
+  const at=()=>PHOTOS.find(x=>x.id===id)||{id},on=!phLiked[id],n=on?1:-1,was=at().h||0; // 上傳新照片時清單會重建，每次都重找
+  const put=(v,h)=>{if(v)phLiked[id]=1;else delete phLiked[id];store.set('phLiked',phLiked);const p=at();p.h=h;phSync(p)};
+  $('phBigMsg').textContent='';put(on,Math.max(0,was+n)); // 先變色，不用等網路
+  try{put(on,(await phPost({action:'heart',id,n})).h)}
+  catch{put(!on,was);$('phBigMsg').textContent='愛心沒有送出去，請再按一次'}
+  phBusy.delete(id);
+}
 function phShow(j){
+  phV=j.v||phV;$('phTip').hidden=phV<2||!(j.photos||[]).length;
   const n=Object.values(j.counts||{}).reduce((a,b)=>a+b,0);$('phCount').textContent=n?`目前收到 ${n} 張照片，謝謝大家！點照片可以放大。`:'';
   PHOTOS=(j.photos||[]).map(p=>({...p,name:NM(p.name)}));
   $('wall').replaceChildren(...PHOTOS.slice(0,phShown).map((p,i)=>{const li=document.createElement('li'),b=document.createElement('button'),img=document.createElement('img'),s=document.createElement('span');
     b.type='button';b.setAttribute('aria-label',`${p.name} 傳的照片，放大`);img.src=thumb(p.id,400);img.alt='';img.loading='lazy';s.textContent=p.name;
-    b.onclick=()=>phOpen(i);b.append(img,s);li.append(b);return li}));
+    b.onclick=()=>phOpen(i);b.append(img,s);li.append(b);
+    if(phV>=2){const h=document.createElement('button');h.type='button';h.className='phHeart';phPaint(h,p);h.onclick=()=>phLike(p);li.append(h)}return li}));
   $('phMore').hidden=PHOTOS.length<=phShown;
   $('reel').replaceChildren(...PHOTOS.slice(0,5).map((p,i)=>{const li=document.createElement('li'),b=document.createElement('button'),img=document.createElement('img'),s=document.createElement('span');
     b.type='button';b.setAttribute('aria-label',`${p.name} 傳的照片，放大`);img.src=thumb(p.id,400);img.alt='';s.textContent=p.name;
@@ -860,11 +883,23 @@ setInterval(()=>{const r=$('reel');if(calm||document.hidden||!r.children.length|
   const w=r.firstChild.offsetWidth+8,end=r.scrollLeft+w>r.scrollWidth-r.clientWidth+4;r.scrollTo({left:end?0:r.scrollLeft+w,behavior:'smooth'})},3500);
 function phOpen(i){
   phAt=(i+PHOTOS.length)%PHOTOS.length;const p=PHOTOS[phAt];
-  $('phBigImg').src=thumb(p.id,1600);$('phBigImg').alt=`${p.name} 傳的照片`;$('phBigCap').textContent=`${p.name} · ${phWhen(p.t)}`;
+  $('phBigImg').src=thumb(p.id,1600);$('phBigImg').alt=`${p.name} 傳的照片`;$('phBigCap').textContent=`${p.name} · ${phWhen(p.t)}`;$('phBigMsg').textContent='';
+  $('phBigHeart').hidden=phV<2;phPaint($('phBigHeart'),p);
+  const d=$('phDel');d.hidden=phV<2||!(phWho.value==='LOLO'||phWho.value===p.name);d.disabled=false;d.classList.remove('sure');d.textContent='刪除'; // 只能刪自己傳的，LOLO 可以刪全部
   if(!$('phBig').open)$('phBig').showModal();
 }
 $('phMore').onclick=()=>{phShown+=60;phShow({counts:null,photos:PHOTOS});$('phCount').textContent=`目前收到 ${PHOTOS.length} 張照片，謝謝大家！點照片可以放大。`};
 $('phPrev').onclick=()=>phOpen(phAt-1);$('phNext').onclick=()=>phOpen(phAt+1);$('phClose').onclick=()=>$('phBig').close();
+$('phBigHeart').onclick=()=>phLike(PHOTOS[phAt]);
+$('phDel').onclick=async()=>{const d=$('phDel'),p=PHOTOS[phAt];
+  if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='確定刪除？';return} // 按兩次才刪
+  d.disabled=true;d.textContent='刪除中…';
+  try{await phPost({action:'delete',id:p.id,name:phWho.value})}
+  catch(e){if(PHOTOS[phAt]?.id===p.id){phOpen(phAt);$('phBigMsg').textContent=e.say||'沒有刪成功，請再試一次'}return}
+  const cur=PHOTOS[phAt],left=PHOTOS.filter(x=>x.id!==p.id),counts={};left.forEach(x=>counts[x.name]=(counts[x.name]||0)+1);
+  phShow({counts,photos:left});
+  if(!$('phBig').open)return;
+  if(!left.length)$('phBig').close();else phOpen(cur.id===p.id?Math.min(phAt,left.length-1):PHOTOS.findIndex(x=>x.id===cur.id))};
 $('phBig').addEventListener('click',e=>{if(e.target===$('phBig'))$('phBig').close()}); // 點黑色背景也能關
 $('phBig').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')phOpen(phAt-1);if(e.key==='ArrowRight')phOpen(phAt+1)});
 if(PHOTO_API)fetch(PHOTO_API).then(r=>r.json()).then(j=>j.ok&&phShow(j)).catch(()=>{});
@@ -888,7 +923,7 @@ $('phForm').addEventListener('submit',async e=>{
   store.set('me',name);$('phSend').disabled=true;let ok=0,bad=0;
   for(const [i,f] of files.entries()){
     phSay(`上傳中 ${i+1} / ${files.length}…（請先不要關掉頁面）`);
-    try{const j=await(await fetch(PHOTO_API,{method:'POST',body:JSON.stringify({name,file:f.name,data:await phData(f)})})).json();
+    try{const j=await(await fetch(PHOTO_API,{method:'POST',body:JSON.stringify({name:name==='玉麟'?'培典老婆':name,file:f.name,data:await phData(f)})})).json();
       if(!j.ok)throw 0;ok++;phShow(j)}catch{bad++}
   }
   $('phSend').disabled=false;$('phFiles').value='';
