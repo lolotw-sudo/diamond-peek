@@ -124,7 +124,7 @@ button{font:inherit}
 #phBig iframe{display:block;border:0;width:92vw;height:60vh}
 #phBig [hidden]{display:none!important}
 .wall .vid::after{content:'▶';position:absolute;inset:0;margin:auto;width:44px;height:44px;line-height:44px;text-align:center;border-radius:50%;background:rgba(5,8,16,.6);color:#fff;font-size:18px;text-indent:3px}
-#phBig img,#phBig video{display:block;max-width:96vw;max-height:76vh;margin:auto;border-radius:4px}
+#phBig img{display:block;max-width:96vw;max-height:76vh;margin:auto;border-radius:4px}
 #phBig p{color:var(--ink);text-align:center;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center}
 #phBig button{background:var(--gold);color:var(--night);border:0;border-radius:4px;font:inherit;font-weight:700;padding:6px 14px;min-height:40px;cursor:pointer}
 #phBig .phHeart,#phBig #phDel{background:#1B2133;color:#fff;border:1px solid #56607E}
@@ -495,7 +495,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   </section>
   <footer class="muted"><button class="clap" id="clap" type="button" data-v="home" aria-label="拍拍手">👏</button>鑽石婚號 · 下一站 2026.12.25 車埕</footer>
 </div>
-<dialog id="phBig" aria-label="放大的照片或影片"><img id="phBigImg" alt=""><video id="phBigVid" controls playsinline crossorigin="anonymous" hidden></video><iframe id="phBigGd" title="Google 播放器" allow="autoplay; fullscreen" allowfullscreen hidden></iframe><p><span id="phBigCap"></span><button type="button" id="phPrev" aria-label="上一張">‹</button><button type="button" id="phNext" aria-label="下一張">›</button><button type="button" id="phBigHeart" class="phHeart" hidden></button><button type="button" id="phDel" hidden>刪除</button><button type="button" id="phClose">關閉</button><span id="phBigMsg" role="status"></span></p></dialog>
+<dialog id="phBig" aria-label="放大的照片或影片"><img id="phBigImg" alt=""><iframe id="phBigGd" title="影片播放器" allow="autoplay; fullscreen" allowfullscreen hidden></iframe><p><span id="phBigCap"></span><button type="button" id="phPrev" aria-label="上一張">‹</button><button type="button" id="phNext" aria-label="下一張">›</button><button type="button" id="phBigHeart" class="phHeart" hidden></button><button type="button" id="phDel" hidden>刪除</button><button type="button" id="phClose">關閉</button><span id="phBigMsg" role="status"></span></p></dialog>
 <nav class="tabs" aria-label="網站選單">
   <a href="#">首頁</a>
   <a href="#tt">時刻表</a>
@@ -885,18 +885,15 @@ function phShow(j){
 // 首頁輪播：有照片才出現，每 3.5 秒往右滑一張，滑到底回第一張
 setInterval(()=>{const r=$('reel');if(calm||document.hidden||!r.children.length||r.matches(':hover'))return;
   const w=r.firstChild.offsetWidth+8,end=r.scrollLeft+w>r.scrollWidth-r.clientWidth+4;r.scrollTo({left:end?0:r.scrollLeft+w,behavior:'smooth'})},3500);
-const phStop=()=>{const v=$('phBigVid'),g=$('phBigGd');v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}g.hidden=true;g.removeAttribute('src')};
-// 這支手機不認得影片格式（例如 iPhone 的 HEVC 在部分安卓上）時，改用 Google 的播放器
-const phGd=()=>{const v=$('phBigVid'),p=PHOTOS[phAt];if(!v.hasAttribute('src')||!p)return;phStop();v.hidden=true;$('phBigGd').hidden=false;$('phBigGd').src=`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`;
-  $('phBigMsg').textContent='改用 Google 播放器。剛上傳的影片如果還不能播，請等幾分鐘再打開。'};
-$('phBigVid').onerror=phGd;$('phBigVid').onloadedmetadata=()=>{if(!$('phBigVid').videoWidth)phGd()}; // 只有聲音沒有畫面也算不能播
-$('phBig').addEventListener('close',phStop);
+// 影片用 Google 雲端硬碟的播放器：Google 不讓別的網站直接抓影片檔（403），它也會把 iPhone 的 HEVC 轉成各種手機都能播
+const phStop=()=>{const g=$('phBigGd'),n=g.cloneNode();n.hidden=true;n.removeAttribute('src');g.replaceWith(n);return n}; // 換一個新的，聲音才會確實停掉
+$('phBig').addEventListener('close',()=>phStop());
 function phOpen(i){
   phAt=(i+PHOTOS.length)%PHOTOS.length;const p=PHOTOS[phAt];
-  const v=p.k==='v',im=$('phBigImg'),vd=$('phBigVid');phStop();im.hidden=v;vd.hidden=!v;
-  if(v){im.removeAttribute('src');vd.src=`https://drive.usercontent.google.com/download?id=${encodeURIComponent(p.id)}&export=download&confirm=t`;vd.setAttribute('aria-label',`${p.name} 傳的影片`)}
+  const v=p.k==='v',im=$('phBigImg'),g=phStop();im.hidden=v;
+  if(v){im.removeAttribute('src');g.hidden=false;g.src=`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`}
   else{im.src=thumb(p.id,1600);im.alt=`${p.name} 傳的照片`}
-  $('phBigCap').textContent=`${p.name} · ${phWhen(p.t)}`;$('phBigMsg').textContent='';
+  $('phBigCap').textContent=`${p.name} · ${phWhen(p.t)}${v?'（剛傳的影片要等幾分鐘才能播）':''}`;$('phBigMsg').textContent='';
   $('phBigHeart').hidden=phV<2;phPaint($('phBigHeart'),p);
   const d=$('phDel');d.hidden=phV<2||!(phWho.value==='LOLO'||phWho.value===p.name);d.disabled=false;d.classList.remove('sure');d.textContent='刪除'; // 只能刪自己傳的，LOLO 可以刪全部
   if(!$('phBig').open)$('phBig').showModal();
@@ -914,7 +911,7 @@ $('phDel').onclick=async()=>{const d=$('phDel'),p=PHOTOS[phAt];
   if(!$('phBig').open)return;
   if(!left.length)$('phBig').close();else phOpen(cur.id===p.id?Math.min(phAt,left.length-1):PHOTOS.findIndex(x=>x.id===cur.id))};
 $('phBig').addEventListener('click',e=>{if(e.target===$('phBig'))$('phBig').close()}); // 點黑色背景也能關
-$('phBig').addEventListener('keydown',e=>{if(e.target===$('phBigVid'))return;if(e.key==='ArrowLeft')phOpen(phAt-1);if(e.key==='ArrowRight')phOpen(phAt+1)});
+$('phBig').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')phOpen(phAt-1);if(e.key==='ArrowRight')phOpen(phAt+1)});
 if(PHOTO_API)fetch(PHOTO_API).then(r=>r.json()).then(j=>j.ok&&phShow(j)).catch(()=>{});
 // 12MB 以下的 JPG 原檔直傳（保留拍攝時間，剪影片排順序要用）；其他格式或太大的，先縮到長邊 3000px 再傳
 async function phData(f){
