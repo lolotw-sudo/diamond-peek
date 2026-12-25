@@ -121,7 +121,10 @@ button{font:inherit}
 .more{justify-self:center;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:4px;padding:6px 16px;font:inherit;cursor:pointer}
 #phBig{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
 #phBig::backdrop{background:rgba(5,8,16,.92)}
-#phBig img{display:block;max-width:96vw;max-height:76vh;margin:auto;border-radius:4px}
+#phBig iframe{display:block;border:0;width:92vw;height:60vh}
+#phBig [hidden]{display:none!important}
+.wall .vid::after{content:'▶';position:absolute;inset:0;margin:auto;width:44px;height:44px;line-height:44px;text-align:center;border-radius:50%;background:rgba(5,8,16,.6);color:#fff;font-size:18px;text-indent:3px}
+#phBig img,#phBig video{display:block;max-width:96vw;max-height:76vh;margin:auto;border-radius:4px}
 #phBig p{color:var(--ink);text-align:center;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center}
 #phBig button{background:var(--gold);color:var(--night);border:0;border-radius:4px;font:inherit;font-weight:700;padding:6px 14px;min-height:40px;cursor:pointer}
 #phBig .phHeart,#phBig #phDel{background:#1B2133;color:#fff;border:1px solid #56607E}
@@ -476,11 +479,11 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   </form>
   <section class="photos" data-v="photos" aria-labelledby="phTitle">
     <h2 id="phTitle">旅途相簿</h2>
-    <p>這兩天拍的照片，全部丟進來！LOLO 會把大家的照片剪成一支<b>鑽石婚號旅行紀念影片</b>。</p>
+    <p>這兩天拍的照片和影片，全部丟進來！LOLO 會把大家拍的剪成一支<b>鑽石婚號旅行紀念影片</b>。</p>
     <form class="compose" id="phForm">
       <label for="phWho">我是</label>
       <select id="phWho" required><option value="">請選擇你是誰</option></select>
-      <label for="phFiles">選照片（可以一次選很多張）</label>
+      <label for="phFiles">選照片或影片（可以一次選很多個）</label>
       <input type="file" id="phFiles" accept="image/*" multiple required>
       <div class="sendrow"><span class="status" id="phStatus" role="status"></span><button class="send" id="phSend" type="submit">上傳</button></div>
     </form>
@@ -492,7 +495,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   </section>
   <footer class="muted"><button class="clap" id="clap" type="button" data-v="home" aria-label="拍拍手">👏</button>鑽石婚號 · 下一站 2026.12.25 車埕</footer>
 </div>
-<dialog id="phBig" aria-label="放大的照片"><img id="phBigImg" alt=""><p><span id="phBigCap"></span><button type="button" id="phPrev" aria-label="上一張">‹</button><button type="button" id="phNext" aria-label="下一張">›</button><button type="button" id="phBigHeart" class="phHeart" hidden></button><button type="button" id="phDel" hidden>刪除</button><button type="button" id="phClose">關閉</button><span id="phBigMsg" role="status"></span></p></dialog>
+<dialog id="phBig" aria-label="放大的照片或影片"><img id="phBigImg" alt=""><video id="phBigVid" controls playsinline crossorigin="anonymous" hidden></video><iframe id="phBigGd" title="Google 播放器" allow="autoplay; fullscreen" allowfullscreen hidden></iframe><p><span id="phBigCap"></span><button type="button" id="phPrev" aria-label="上一張">‹</button><button type="button" id="phNext" aria-label="下一張">›</button><button type="button" id="phBigHeart" class="phHeart" hidden></button><button type="button" id="phDel" hidden>刪除</button><button type="button" id="phClose">關閉</button><span id="phBigMsg" role="status"></span></p></dialog>
 <nav class="tabs" aria-label="網站選單">
   <a href="#">首頁</a>
   <a href="#tt">時刻表</a>
@@ -847,7 +850,8 @@ for(const [,name] of CAST)phWho.add(new Option(name,name));
 phWho.value=store.get('me','');
 if(ALBUM){$('phAlbumLink').href=ALBUM;$('phAlbum').hidden=false}
 // 照片牆：縮圖走 Google 雲端硬碟的公開縮圖網址；一次先放 60 張，按「看更多」再加
-let PHOTOS=[],phShown=60,phAt=0,phV=0; // phV：後端版本，2 以上才有愛心和刪除（還沒部署新版時按鈕不出現）
+const phKind=p=>p.k==='v'?'影片':'照片',phCountSay=n=>{$('phCount').textContent=n?`目前收到 ${n} 個照片和影片，謝謝大家！點一下可以放大、播放。`:''};
+let PHOTOS=[],phShown=60,phAt=0,phV=0; // phV：後端版本，2 以上才有愛心和刪除，3 以上才收影片（還沒部署新版時按鈕不出現）
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
 const phWhen=t=>t.replace(/^\d{4}(\d\d)(\d\d)-(\d\d)(\d\d).*/,(_,m,d,h,mi)=>`${+m}/${+d} ${h}:${mi}`);
 // 愛心：一支手機對一張照片按一次，再按一次收回；後端只存總數，不記是誰
@@ -864,31 +868,40 @@ async function phLike({id}){
   catch{put(!on,was);$('phBigMsg').textContent='愛心沒有送出去，請再按一次'}
   phBusy.delete(id);
 }
+function phTile(p,i){const li=document.createElement('li'),b=document.createElement('button'),img=document.createElement('img'),s=document.createElement('span');
+  b.type='button';b.className=p.k==='v'?'vid':'';b.setAttribute('aria-label',`${p.name} 傳的${phKind(p)}，放大`);img.alt='';img.loading='lazy';s.textContent=p.name;
+  img.onerror=()=>img.style.visibility='hidden'; // 剛傳的影片，Google 要過一會兒才有縮圖
+  img.src=thumb(p.id,400);b.onclick=()=>phOpen(i);b.append(img,s);li.append(b);return li}
 function phShow(j){
   phV=j.v||phV;$('phTip').hidden=phV<2||!(j.photos||[]).length;
-  const n=Object.values(j.counts||{}).reduce((a,b)=>a+b,0);$('phCount').textContent=n?`目前收到 ${n} 張照片，謝謝大家！點照片可以放大。`:'';
+  const n=Object.values(j.counts||{}).reduce((a,b)=>a+b,0);phCountSay(n);if(phV>=3)$('phFiles').accept='image/*,video/*';
   PHOTOS=(j.photos||[]).map(p=>({...p,name:NM(p.name)}));
-  $('wall').replaceChildren(...PHOTOS.slice(0,phShown).map((p,i)=>{const li=document.createElement('li'),b=document.createElement('button'),img=document.createElement('img'),s=document.createElement('span');
-    b.type='button';b.setAttribute('aria-label',`${p.name} 傳的照片，放大`);img.src=thumb(p.id,400);img.alt='';img.loading='lazy';s.textContent=p.name;
-    b.onclick=()=>phOpen(i);b.append(img,s);li.append(b);
+  $('wall').replaceChildren(...PHOTOS.slice(0,phShown).map((p,i)=>{const li=phTile(p,i);
     if(phV>=2){const h=document.createElement('button');h.type='button';h.className='phHeart';phPaint(h,p);h.onclick=()=>phLike(p);li.append(h)}return li}));
   $('phMore').hidden=PHOTOS.length<=phShown;
-  $('reel').replaceChildren(...PHOTOS.slice(0,5).map((p,i)=>{const li=document.createElement('li'),b=document.createElement('button'),img=document.createElement('img'),s=document.createElement('span');
-    b.type='button';b.setAttribute('aria-label',`${p.name} 傳的照片，放大`);img.src=thumb(p.id,400);img.alt='';s.textContent=p.name;
-    b.onclick=()=>phOpen(i);b.append(img,s);li.append(b);return li}));
+  $('reel').replaceChildren(...PHOTOS.slice(0,5).map(phTile));
   $('reelSec').toggleAttribute('data-off',!PHOTOS.length);
 }
 // 首頁輪播：有照片才出現，每 3.5 秒往右滑一張，滑到底回第一張
 setInterval(()=>{const r=$('reel');if(calm||document.hidden||!r.children.length||r.matches(':hover'))return;
   const w=r.firstChild.offsetWidth+8,end=r.scrollLeft+w>r.scrollWidth-r.clientWidth+4;r.scrollTo({left:end?0:r.scrollLeft+w,behavior:'smooth'})},3500);
+const phStop=()=>{const v=$('phBigVid'),g=$('phBigGd');v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}g.hidden=true;g.removeAttribute('src')};
+// 這支手機不認得影片格式（例如 iPhone 的 HEVC 在部分安卓上）時，改用 Google 的播放器
+const phGd=()=>{const v=$('phBigVid'),p=PHOTOS[phAt];if(!v.hasAttribute('src')||!p)return;phStop();v.hidden=true;$('phBigGd').hidden=false;$('phBigGd').src=`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`;
+  $('phBigMsg').textContent='改用 Google 播放器。剛上傳的影片如果還不能播，請等幾分鐘再打開。'};
+$('phBigVid').onerror=phGd;$('phBigVid').onloadedmetadata=()=>{if(!$('phBigVid').videoWidth)phGd()}; // 只有聲音沒有畫面也算不能播
+$('phBig').addEventListener('close',phStop);
 function phOpen(i){
   phAt=(i+PHOTOS.length)%PHOTOS.length;const p=PHOTOS[phAt];
-  $('phBigImg').src=thumb(p.id,1600);$('phBigImg').alt=`${p.name} 傳的照片`;$('phBigCap').textContent=`${p.name} · ${phWhen(p.t)}`;$('phBigMsg').textContent='';
+  const v=p.k==='v',im=$('phBigImg'),vd=$('phBigVid');phStop();im.hidden=v;vd.hidden=!v;
+  if(v){im.removeAttribute('src');vd.src=`https://drive.usercontent.google.com/download?id=${encodeURIComponent(p.id)}&export=download&confirm=t`;vd.setAttribute('aria-label',`${p.name} 傳的影片`)}
+  else{im.src=thumb(p.id,1600);im.alt=`${p.name} 傳的照片`}
+  $('phBigCap').textContent=`${p.name} · ${phWhen(p.t)}`;$('phBigMsg').textContent='';
   $('phBigHeart').hidden=phV<2;phPaint($('phBigHeart'),p);
   const d=$('phDel');d.hidden=phV<2||!(phWho.value==='LOLO'||phWho.value===p.name);d.disabled=false;d.classList.remove('sure');d.textContent='刪除'; // 只能刪自己傳的，LOLO 可以刪全部
   if(!$('phBig').open)$('phBig').showModal();
 }
-$('phMore').onclick=()=>{phShown+=60;phShow({counts:null,photos:PHOTOS});$('phCount').textContent=`目前收到 ${PHOTOS.length} 張照片，謝謝大家！點照片可以放大。`};
+$('phMore').onclick=()=>{phShown+=60;phShow({counts:null,photos:PHOTOS});phCountSay(PHOTOS.length)};
 $('phPrev').onclick=()=>phOpen(phAt-1);$('phNext').onclick=()=>phOpen(phAt+1);$('phClose').onclick=()=>$('phBig').close();
 $('phBigHeart').onclick=()=>phLike(PHOTOS[phAt]);
 $('phDel').onclick=async()=>{const d=$('phDel'),p=PHOTOS[phAt];
@@ -901,7 +914,7 @@ $('phDel').onclick=async()=>{const d=$('phDel'),p=PHOTOS[phAt];
   if(!$('phBig').open)return;
   if(!left.length)$('phBig').close();else phOpen(cur.id===p.id?Math.min(phAt,left.length-1):PHOTOS.findIndex(x=>x.id===cur.id))};
 $('phBig').addEventListener('click',e=>{if(e.target===$('phBig'))$('phBig').close()}); // 點黑色背景也能關
-$('phBig').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')phOpen(phAt-1);if(e.key==='ArrowRight')phOpen(phAt+1)});
+$('phBig').addEventListener('keydown',e=>{if(e.target===$('phBigVid'))return;if(e.key==='ArrowLeft')phOpen(phAt-1);if(e.key==='ArrowRight')phOpen(phAt+1)});
 if(PHOTO_API)fetch(PHOTO_API).then(r=>r.json()).then(j=>j.ok&&phShow(j)).catch(()=>{});
 // 12MB 以下的 JPG 原檔直傳（保留拍攝時間，剪影片排順序要用）；其他格式或太大的，先縮到長邊 3000px 再傳
 async function phData(f){
@@ -911,23 +924,39 @@ async function phData(f){
     c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
   }
-  const u=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob)});
+  return phB64(blob);
+}
+async function phB64(blob){
+  const u=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no({say:'手機讀不到這個檔案，請重新選一次'});r.readAsDataURL(blob)});
   return u.slice(u.indexOf(',')+1);
+}
+// 影片：切成 8MB 一段一段傳（Drive 規定每段是 256KB 的倍數）；斷線就先問後端收到哪裡，再接著傳
+const phIsVid=f=>f.type.startsWith('video/')||/\.(mp4|mov|m4v)$/i.test(f.name),PH_STEP=8*1024*1024;
+async function phVideo(f,name,say){
+  if(phV<3)throw{say:'影片上傳還沒開放，請晚一點再試'};
+  if(f.size>500*1024*1024)throw{say:'影片超過 500MB，請剪短一點再傳'};
+  const {up}=await phPost({action:'vstart',name,file:f.name,size:f.size});
+  for(let at=0,miss=0,ask=false;;){
+    try{const j=await phPost({action:'vpart',up,at,data:ask?'':await phB64(f.slice(at,at+PH_STEP))});
+      if(j.photos)return j;
+      at=j.next;if(!ask)miss=0;ask=false;say(Math.floor(at/f.size*100))}
+    catch(e){if(e.say||++miss>5)throw e;ask=true;await new Promise(r=>setTimeout(r,2000*miss))}
+  }
 }
 $('phForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const name=phWho.value,files=[...$('phFiles').files];
   if(!name)return phSay('請先選你是誰',1);
-  if(!files.length)return phSay('請先選照片',1);
+  if(!files.length)return phSay('請先選照片或影片',1);
   if(!PHOTO_API)return phSay('上傳功能還在準備中，出發前就會開放！',1);
-  store.set('me',name);$('phSend').disabled=true;let ok=0,bad=0;
+  store.set('me',name);$('phSend').disabled=true;let ok=0,bad=0,why='';
+  const wake=await navigator.wakeLock?.request('screen').catch(()=>{}); // 傳影片時螢幕不要自己關掉
   for(const [i,f] of files.entries()){
-    phSay(`上傳中 ${i+1} / ${files.length}…（請先不要關掉頁面）`);
-    try{const j=await(await fetch(PHOTO_API,{method:'POST',body:JSON.stringify({name:name==='玉麟'?'培典老婆':name,file:f.name,data:await phData(f)})})).json();
-      if(!j.ok)throw 0;ok++;phShow(j)}catch{bad++}
+    const say=pc=>phSay(`上傳中 ${i+1} / ${files.length}${pc==null?'':`，影片 ${pc}%`}…（請先不要關掉頁面）`),who=name==='玉麟'?'培典老婆':name;say();
+    try{phShow(phIsVid(f)?await phVideo(f,who,say):await phPost({name:who,file:f.name,data:await phData(f)}));ok++}catch(e){bad++;why=e.say||why}
   }
-  $('phSend').disabled=false;$('phFiles').value='';
-  phSay(bad?`傳好 ${ok} 張，有 ${bad} 張失敗，請再選一次失敗的那幾張`:`${ok>1?ok+" 張都":"照片"}傳好了，謝謝 ${name}！`,bad>0);
+  wake?.release();$('phSend').disabled=false;$('phFiles').value='';
+  phSay(bad?`傳好 ${ok} 個，有 ${bad} 個失敗${why?`（${why}）`:''}，請再選一次失敗的`:`${ok>1?ok+" 個都":""}傳好了，謝謝 ${name}！`,bad>0);
 });
 
 // 列車進站（進到畫面時才開進來）
