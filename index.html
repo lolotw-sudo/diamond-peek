@@ -187,6 +187,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 @media (max-width:479px){#giftLinks{grid-template-columns:1fr}}
 #giftLinks>li:not(.card){grid-column:1/-1}
 .card a{display:grid;padding:0;gap:0;overflow:hidden;border-radius:6px}
+.card video{display:block;width:100%;aspect-ratio:16/9;background:var(--night2);border-radius:6px 6px 0 0}
+.card video+b{background:var(--blue);color:var(--paper);border-radius:0 0 6px 6px}
 .card .pic{position:relative;display:block;aspect-ratio:16/9;background:var(--night2)}
 .card img{display:block;width:100%;height:100%;object-fit:cover}
 .card b{display:flex;justify-content:space-between;gap:10px;padding:10px 14px}
@@ -363,6 +365,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   <h2 id="giftTitle">今晚 17:30 解鎖</h2>
   <p id="giftLock">給阿公阿嬤的禮物，晚餐前一起打開。</p>
   <ul class="links" id="giftLinks" hidden>
+    <li class="card" data-mem><video controls playsinline preload="none" poster="media/system-poster.webp" src="media/system.mp4" aria-label="鑽石婚號-系統篇影片"></video><b>鑽石婚號-系統篇</b></li>
     <li class="card" data-mem><a href="film.html"><span class="pic"><img src="media/thumb-film.webp" alt="" width="640" height="360" loading="lazy"></span><b>鑽石婚3D網頁版<span>→</span></b></a></li>
     <li class="card" data-mem><a href="https://youtu.be/FyJ6Lyapwo8" target="_blank" rel="noopener"><span class="pic"><img src="media/thumb-youtube.webp" alt="" width="640" height="360" loading="lazy"><i class="play" aria-hidden="true"></i></span><b>鑽石婚3D YouTube版<span>→</span></b></a></li>
     <li class="card"><a href="train-69cd6c6c.html"><span class="pic"><img src="media/thumb-train.webp" alt="" width="640" height="360" loading="lazy"></span><b>人生列車遊戲<span>→</span></b></a></li>
