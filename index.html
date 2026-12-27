@@ -182,6 +182,19 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .gifts{padding-top:36px;display:grid;gap:12px}
 .gifts h2{font-size:26px}
 .gifts .soon{background:var(--night2);color:var(--muted);padding:10px 14px;border-radius:4px}
+/* 預覽卡片：一眼看出點進去是什麼 */
+#giftLinks{grid-template-columns:1fr 1fr}
+@media (max-width:479px){#giftLinks{grid-template-columns:1fr}}
+#giftLinks>li:not(.card){grid-column:1/-1}
+.card a{display:grid;padding:0;gap:0;overflow:hidden;border-radius:6px}
+.card .pic{position:relative;display:block;aspect-ratio:16/9;background:var(--night2)}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+.card b{display:flex;justify-content:space-between;gap:10px;padding:10px 14px}
+.card a:hover img{filter:brightness(1.08)}
+.play{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;background:#FF0033;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.play::after{content:"";position:absolute;left:27px;top:14px;border-left:18px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.xgift .card{list-style:none;max-width:420px}
+.xgift .card a{background:var(--red);color:#fff;text-decoration:none;font-weight:900;font-size:19px}
 .day li.here{background:#1D3F7A55}
 .day li.here time::after{content:" ◀ 現在";font-size:13px;color:var(--gold)}
 .reel{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;list-style:none;margin:0;padding:0}
@@ -198,7 +211,6 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .fate h3{font-family:var(--sans);font-size:15px;color:var(--gold);margin-bottom:4px}
 .fate ul{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.7}
 .fate small{color:var(--muted)}
-.xgift .go{display:flex;justify-content:space-between;gap:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:900;font-size:19px;padding:12px 16px;border-radius:4px}
 .clap{display:block;margin:0 auto 10px;background:none;border:0;font-size:30px;cursor:pointer;line-height:1;opacity:.55;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform 1.2s linear,opacity .2s}
 .clap.hold{transform:scale(1.6);opacity:1}
 /* ── 預先點餐 ── */
@@ -353,10 +365,10 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   <h2 id="giftTitle">今晚 17:30 解鎖</h2>
   <p id="giftLock">給阿公阿嬤的禮物，晚餐前一起打開。</p>
   <ul class="links" id="giftLinks" hidden>
-    <li data-mem><a href="film.html">▶ 3D 影片：給爸媽的禮物<span>→</span></a></li>
-    <li data-mem><a href="https://youtu.be/FyJ6Lyapwo8" target="_blank" rel="noopener">▶ 3D 影片 YouTube 版（手機看這個）<span>→</span></a></li>
-    <li><a href="train-69cd6c6c.html">人生列車遊戲<span>→</span></a></li>
-    <li data-mem><a href="vest.html">鑽石婚號-人物篇<span>→</span></a></li>
+    <li class="card" data-mem><a href="film.html"><span class="pic"><img src="media/thumb-film.webp" alt="" width="640" height="360" loading="lazy"></span><b>鑽石婚3D網頁版<span>→</span></b></a></li>
+    <li class="card" data-mem><a href="https://youtu.be/FyJ6Lyapwo8" target="_blank" rel="noopener"><span class="pic"><img src="media/thumb-youtube.webp" alt="" width="640" height="360" loading="lazy"><i class="play" aria-hidden="true"></i></span><b>鑽石婚3D YouTube版<span>→</span></b></a></li>
+    <li class="card"><a href="train-69cd6c6c.html"><span class="pic"><img src="media/thumb-train.webp" alt="" width="640" height="360" loading="lazy"></span><b>人生列車遊戲<span>→</span></b></a></li>
+    <li class="card" data-mem><a href="vest.html"><span class="pic"><img src="media/thumb-vest.webp" alt="" width="640" height="360" loading="lazy"></span><b>鑽石婚號-人物篇<span>→</span></b></a></li>
     <li class="soon" data-mem>▶ 活動紀念影片（LOLO 剪好就放上來）</li>
     <li data-mem><a href="#photos">全部的照片<span>→</span></a></li>
   </ul>
@@ -406,7 +418,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     <div><h3>鎖定</h3><ul><li>安全鎖定 ×4<small>：卡先收好，之後任何時候都能發動，鎖住你當下手上那份</small></li><li>地獄鎖定 ×1<small>：指定一個人，他那份立刻鎖死</small></li></ul></div>
   </div>
   <p class="muted">鎖定的禮物貼上貼紙，之後轉傳和交換都跳過它；要換的人被鎖定了，就往同方向找下一個沒鎖定的人。</p>
-  <a class="go" href="gift-x7m2q9.html">先去看看命運扭蛋機<span>→</span></a>
+  <div class="card"><a href="gift-x7m2q9.html"><span class="pic"><img src="media/thumb-gift.webp" alt="" width="640" height="360" loading="lazy"></span><b>先去看看命運扭蛋機<span>→</span></b></a></div>
 </section>
 
 <section class="order" data-v="order" aria-labelledby="oTitle">
@@ -439,7 +451,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   <h2 id="crewTitle">總召車廂</h2>
   <ul class="links">
     <li><a href="train-69cd6c6c.html">人生列車遊戲（含答案）<span>→</span></a></li>
-    <li><a href="film.html">3D 影片：給爸媽的禮物<span>→</span></a></li>
+    <li><a href="film.html">鑽石婚3D網頁版<span>→</span></a></li>
     <li><a href="gift-x7m2q9.html">聖誕交換禮物・命運扭蛋<span>→</span></a></li>
   </ul>
   <h2>出發前待辦</h2>
