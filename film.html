@@ -110,15 +110,15 @@ function slope(t){ // 上坡角度（弧度）：整個畫面跟著傾斜，看�
 }
 function stationAt(t){
   if(t<12||t>=57.9)return null;
-  if(t<20.25)return{x:1992,p:1992,n:'車埕',e:'CHECHENG'};
-  if(t<28.5)return{x:2992,p:2992,n:'花壇',e:'HUATAN'};
+  if(t<20.25)return{x:1992,p:1992,n:'中庄',e:'ZHONGZHUANG'};   // 出生地：爸爸中庄、媽媽田中（2026-12-27 LOLO 更正）
+  if(t<28.5)return{x:2992,p:2992,n:'田中',e:'TIANZHONG'};
   if(t<36)return{x:3998.1,p:3992,n:'車埕',e:'CHECHENG'};
   return{x:5997.35,p:5992,n:'車埕',e:'CHECHENG'};
 }
 const YE=STOPS.flatMap(s=>s.m.map((m,j)=>[s.T+LITD(s)+j*.75,s.y[j],M[m].baby?'新乘客':'新家人']));
 function yearAt(t){
   if(t<12.3||t>165)return null;
-  if(t<20.25)return[1939,'車埕'];if(t<28.5)return[1945,'花壇'];if(t<36)return[1958,'車埕 → 臺北'];
+  if(t<20.25)return[1939,'中庄'];if(t<28.5)return[1945,'田中'];if(t<36)return[1958,'車埕 → 臺北'];
   if(t<54)return[1966,'車埕'];
   let py=1966,pd=54;
   for(let i=0;i<YE.length;i++){const[a,y,lb]=YE[i],d=Math.min(a+3,YE[i+1]?YE[i+1][0]:1e9);

@@ -312,14 +312,15 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);margin:0;padd
 <script>
 // ── 腳本：每一步的畫面。key 相同＝同一站，不轉場；key 改變＝轉場並切換時段 ──
 const ST={
+  zhongzhuang:{name:'中庄',roman:'ZHONGZHUANG'},   // 爸爸出生地（2026-12-27 LOLO 更正）
   chechang:{name:'車埕',roman:'CHECHENG',prev:'← 水里'},
-  huatan:{name:'花壇',roman:'HUATAN',prev:'← 彰化'},
+  huatan:{name:'田中',roman:'TIANZHONG',prev:'← 社頭'},   // 媽媽出生地（原為花壇，2026-12-27 LOLO 更正）
   taipei:{name:'臺北',roman:'TAIPEI',prev:'← 車埕',next:'水里 →'},
   shuili:{name:'水里',roman:'SHUILI',prev:'← 二水',next:'車埕 →'},
   letter:{name:'乘客來信',roman:'LETTERS',prev:'← 2025'}
 };
 const Y1967={name:'1966',roman:'車埕 · 結婚',prev:'← 1965',next:'1968 →'}; // 1966 結婚；key 仍用 '1967' 只是為了和臺北站分開、保留轉場
-// 人物造型（Q 版紙娃娃，畫法在 chars.js）；新生兒包巾＝該房家族色
+// 人物造型（Q 版紙娃娃，畫法在 train-chars.js）；新生兒包巾＝該房家族色
 const BLK='#2E2420';
 const PEOPLE={
   dadBaby:{stage:'baby',wrap:'#DCE4F0'},
@@ -388,9 +389,9 @@ const R=n=>Array.from({length:n},(_,i)=>i+1);
 // on＝亮著的座位（1 爸 2 媽 3 怡婷 4 偉立 5 LOLO）；plat＝月台上的人 [造型, x, 走去的車門 x]；board＝這一步是「上車」
 const STEPS=[
   {key:'cover',train:'none',ov:'ovCover'},
-  // 開場：車埕、花壇兩站並排 → 兩人出生 → 長大 → 各自的列車進站、上車
-  {key:'start',st:[ST.chechang,null],train:'pair',trains:{},on:[],plat:[['dadBaby',225]],year:'1939 · 車埕',title:'男主角：李添永出生了。',sub:'車埕站站長的兒子，排行老四。'},
-  {key:'start',st:[ST.chechang,ST.huatan],enter:1,plat:[['dadBaby',225],['momBaby',672]],year:'1945 · 花壇',title:'女主角：馬玉霞出生了。',sub:'花壇站站長的長女。'},
+  // 開場：中庄、田中兩站並排 → 兩人出生 → 長大 → 各自的列車進站、上車
+  {key:'start',st:[ST.zhongzhuang,null],train:'pair',trains:{},on:[],plat:[['dadBaby',225]],year:'1939 · 中庄',title:'男主角：李添永出生了。',sub:'車埕站站長的兒子，排行老四。'},
+  {key:'start',st:[ST.zhongzhuang,ST.huatan],enter:1,plat:[['dadBaby',225],['momBaby',672]],year:'1945 · 田中',title:'女主角：馬玉霞出生了。',sub:'花壇站站長的長女。'},
   {key:'start',grow:1,st:[ST.chechang,null],plat:[['dad57',225]],year:'1958 · 車埕',title:'爸爸 19 歲了。',sub:'要到臺北電信局工程總隊上班，準備離開家鄉。'},
   {key:'start',arrive:'dad',trains:{dad:1},on:[1],plat:[],boarders:[['dad57',225,276]],year:'1958 · 車埕',title:'爸爸搭上北上的列車。',sub:'高中畢業的他那年19 歲，提著皮箱往臺北去。'},
   {key:'taipei',st:ST.taipei,train:'dad',alight:1,on:[],plat:[['dad57',300,446]],year:'1958 · 臺北',title:'在臺北電信局工程總隊上班。',sub:'一個人在臺北打拼。'},
@@ -787,7 +788,7 @@ async function next(){
       await A($('stns').querySelector('[data-slot="1"]'),[{transform:'translateX(500px)',opacity:0},{transform:'none',opacity:1}],{d:1200});
       await Promise.all(fresh.map(g=>A(g,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{d:700,w:200}).then(()=>{g.style.opacity='';g.style.transition=''})));
     }else if(b.grow){                  // 寶寶淡出，長大後的樣子淡入
-      const gone=!b.st?.[1]&&$('stns').querySelector('[data-slot="1"]'); // 這一步拿掉的車站（花壇）一起淡出
+      const gone=!b.st?.[1]&&$('stns').querySelector('[data-slot="1"]'); // 這一步拿掉的車站（田中）一起淡出
       await Promise.all([...kids(),...(gone?[gone]:[])].map(g=>A(g,[{opacity:1},{opacity:0}],{d:500})));
       paint(b);await Promise.all(kids().map(g=>A(g,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{d:800})));
     }else{                             // 列車開進來 → 人走進車門 → 窗亮
