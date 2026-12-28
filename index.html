@@ -186,8 +186,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .gifts h2{font-size:26px}
 .gifts .soon{background:var(--night2);color:var(--muted);padding:10px 14px;border-radius:4px}
 /* 預覽卡片：一眼看出點進去是什麼 */
-#giftLinks{grid-template-columns:1fr 1fr}
-@media (max-width:479px){#giftLinks{grid-template-columns:1fr}}
+#giftLinks,#vestList{grid-template-columns:1fr 1fr}
+@media (max-width:479px){#giftLinks,#vestList{grid-template-columns:1fr}}
 #giftLinks>li:not(.card){grid-column:1/-1}
 .card a{display:grid;padding:0;gap:0;overflow:hidden;border-radius:6px}
 .card video{display:block;width:100%;aspect-ratio:16/9;background:var(--night2);border-radius:6px 6px 0 0}
@@ -420,6 +420,10 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   <h2 id="reelTitle">最新照片</h2>
   <ul class="reel wall" id="reel" aria-label="最新上傳的照片"></ul>
   <a class="seeall" href="#photos">看全部、上傳照片 →</a>
+</section>
+
+<section class="gifts" data-v="home" aria-label="背心稱號">
+  <ul class="links" id="vestList"><li class="card"><a href="https://claude.ai/artifact/DtRcZhUzQ6sEmMrKVcJpyT" target="_blank" rel="noopener"><span class="pic"><img src="media/thumb-vestlist.webp" alt="" width="640" height="360" loading="lazy"></span><b>永霞宮背心稱號（16 人全部）<span>→</span></b></a></li></ul>
 </section>
 
 <section class="crew" id="crewSec" data-v="crew" aria-labelledby="crewTitle">
