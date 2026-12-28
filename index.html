@@ -177,6 +177,11 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:#05070D;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:grid;place-items:center;min-height:56px;color:var(--muted);text-decoration:none;font-size:16px;font-weight:700}
 .tabs a[aria-current=page]{color:var(--gold)}
+/* 平面線條圖示（Lucide）：大小跟字一樣，顏色跟文字 */
+.lu{width:1.1em;height:1.1em;flex:none;vertical-align:-.18em;margin-right:.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.share .lu,.clap .lu{margin:0}
+.clap .lu{width:30px;height:30px;color:var(--gold)}
+.like{display:inline-flex;align-items:center;gap:4px}.like .lu{margin:0}
 /* 分享按鈕：手機叫出分享選單，電腦直接複製網址 */
 .share{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:41;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--gold);color:#1A1206;font:700 16px var(--sans);box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer}
 .share:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -248,6 +253,17 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
+<!-- 平面線條圖示：Lucide（ISC 授權，lucide.dev），取代 emoji；顏色跟著文字走 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-food" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></symbol>
+<symbol id="i-party" viewBox="0 0 24 24"><path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"/><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/></symbol>
+</svg>
 
 <header class="hero" data-v="home">
   <svg viewBox="0 172 800 404" role="img" aria-label="夜晚的車埕車站舊址月台，一列藍色火車正駛進站，站牌寫著 2026.12.25 到 26">
@@ -377,17 +393,17 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
         <li class="key"><time>08:30</time><span>重慶南路<small>上車：阿公、阿嬤、偉立一家（6 人）</small></span></li>
         <li class="key"><time>08:45</time><span>泉州街<small>上車：LOLO 一家＋婆婆（5 人）</small></span></li>
         <li class="key"><time>10:00</time><span>新竹<small>上車：怡婷、培典、玉麟（3 人）</small></span></li>
-        <li><time>12:15</time><span>水里・行水餐坊午餐<small>家庭合菜，翰毅和培元直接在餐廳等我們，到這一站全員 16 人到齊 · <a href="https://maps.google.com/?cid=9948719623786697331" target="_blank" rel="noopener">📍 地圖</a> · <a href="#order">🍽 看菜單</a></small></span></li>
+        <li><time>12:15</time><span>水里・行水餐坊午餐<small>家庭合菜，翰毅和培元直接在餐廳等我們，到這一站全員 16 人到齊 · <a href="https://maps.google.com/?cid=9948719623786697331" target="_blank" rel="noopener"><svg class="lu" aria-hidden="true"><use href="#i-pin"/></svg>地圖</a> · <a href="#order"><svg class="lu" aria-hidden="true"><use href="#i-food"/></svg>看菜單</a></small></span></li>
         <li><time>14:00</time><span>水里蛇窯・手作體驗<small>全家一起捏陶，作品燒好再寄回家 · <a href="https://www.snakekiln.com.tw/" target="_blank" rel="noopener">園區網站</a></small></span></li>
-        <li class="key"><time>16:00</time><span>抵達水里里山村（德川森態旅館）<small>入住 · <a href="https://www.youtube.com/shorts/15EI8Da_JJQ" target="_blank" rel="noopener">▶ 先看飯店影片</a> · <a href="rooms.html">🛏 房間配置</a></small></span></li>
-        <li class="key"><time>18:00</time><span>LaFois 時光・晚餐<small>水里的法式小餐館，整間包下來，晚餐時一起玩<a href="gift-x7m2q9.html">聖誕交換禮物</a> · <a href="https://www.google.com/maps/place/La+fois%E6%99%82%E5%85%89%E6%AD%90%E6%B3%95%E7%A7%81%E5%BB%9A%E6%96%99%E7%90%86/@23.8153791,120.8508259,17z/data=!3m1!4b1!4m6!3m5!1s0x34692d0052e34ec9:0xf6cedee0651c8bf2!8m2!3d23.8153742!4d120.8534008!16s%2Fg%2F11ld9zrmyj" target="_blank" rel="noopener">📍 地圖</a> · <a href="#order">🍽 看菜單、點餐</a></small></span></li>
+        <li class="key"><time>16:00</time><span>抵達水里里山村（德川森態旅館）<small>入住 · <a href="https://www.youtube.com/shorts/15EI8Da_JJQ" target="_blank" rel="noopener"><svg class="lu" aria-hidden="true"><use href="#i-play"/></svg>先看飯店影片</a> · <a href="rooms.html"><svg class="lu" aria-hidden="true"><use href="#i-bed"/></svg>房間配置</a></small></span></li>
+        <li class="key"><time>18:00</time><span>LaFois 時光・晚餐<small>水里的法式小餐館，整間包下來，晚餐時一起玩<a href="gift-x7m2q9.html">聖誕交換禮物</a> · <a href="https://www.google.com/maps/place/La+fois%E6%99%82%E5%85%89%E6%AD%90%E6%B3%95%E7%A7%81%E5%BB%9A%E6%96%99%E7%90%86/@23.8153791,120.8508259,17z/data=!3m1!4b1!4m6!3m5!1s0x34692d0052e34ec9:0xf6cedee0651c8bf2!8m2!3d23.8153742!4d120.8534008!16s%2Fg%2F11ld9zrmyj" target="_blank" rel="noopener"><svg class="lu" aria-hidden="true"><use href="#i-pin"/></svg>地圖</a> · <a href="#order"><svg class="lu" aria-hidden="true"><use href="#i-food"/></svg>看菜單、點餐</a></small></span></li>
       </ol>
     </div>
     <div class="day">
       <h3>第二天 · 12/26（六）回程<span>DAY 2</span></h3>
       <ol>
         <li><time>10:00</time><span>退房，前往車埕</span></li>
-        <li class="key"><time>11:30</time><span>澄石野老林・午餐<small>已訂位 16 人 · 11:30–13:30 · 車埕村民權巷 3 號 · <a href="https://www.google.com/maps/place/%E6%BE%84%E7%9F%B3%E9%87%8E%E8%80%81%E6%9E%97/@23.8326557,120.8653791,17z/data=!3m1!4b1!4m6!3m5!1s0x34692be65c7de98d:0x2f1620cc3347e0a0!8m2!3d23.8326557!4d120.8653791!16s%2Fg%2F11vyx352dx" target="_blank" rel="noopener">📍 地圖</a> · <a href="#order">🍽 看菜單、點餐</a></small></span></li>
+        <li class="key"><time>11:30</time><span>澄石野老林・午餐<small>已訂位 16 人 · 11:30–13:30 · 車埕村民權巷 3 號 · <a href="https://www.google.com/maps/place/%E6%BE%84%E7%9F%B3%E9%87%8E%E8%80%81%E6%9E%97/@23.8326557,120.8653791,17z/data=!3m1!4b1!4m6!3m5!1s0x34692be65c7de98d:0x2f1620cc3347e0a0!8m2!3d23.8326557!4d120.8653791!16s%2Fg%2F11vyx352dx" target="_blank" rel="noopener"><svg class="lu" aria-hidden="true"><use href="#i-pin"/></svg>地圖</a> · <a href="#order"><svg class="lu" aria-hidden="true"><use href="#i-food"/></svg>看菜單、點餐</a></small></span></li>
         <li><time>13:30</time><span>從車埕出發回家<small>翰毅不搭車，從車埕自己開車去嘉義</small></span></li>
         <li><time>15:30</time><span>新竹下車<small>大約時間</small></span></li>
         <li><time>17:00</time><span>泉州街 → 重慶南路下車<small>大約 17:00–17:30</small></span></li>
@@ -450,12 +466,12 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   </div>
   <h2>當天流程與暗號</h2>
   <div class="todo" id="flow"><p class="muted">載入中…</p></div>
-  <p class="note">首頁最下面的 👏 按住不放約 1 秒（電腦用滑鼠右鍵點一下）就會來到這裡。轉網址給阿公阿嬤時，請用首頁網址。</p>
+  <p class="note">首頁最下面的彩帶圖示按住不放約 1 秒（電腦用滑鼠右鍵點一下）就會來到這裡。轉網址給阿公阿嬤時，請用首頁網址。</p>
 </section>
 
 <section class="platform" data-v="board" aria-labelledby="plTitle">
   <h2 id="plTitle">月台留言</h2>
-  <p>15 位乘客都在月台上了。<b>點一個人</b>，就能看到他想說的話；喜歡就按個 👍。</p>
+  <p>15 位乘客都在月台上了。<b>點一個人</b>，就能看到他想說的話；喜歡就按個讚。</p>
   <p class="hint muted">人很多，可以左右滑動。紅色數字＝那個人說了幾句話。<br>點一下會跟你打招呼；<b>按住往上拉</b>可以把人拎起來甩一甩。<br>手機<b>長按</b>、電腦<b>點兩下</b>就能送愛心 ♥，收到越多愛心的人，頭上飄的愛心越多。</p>
 </section>
 </main>
@@ -486,10 +502,10 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     <button class="more" id="phMore" type="button" hidden>看更多照片</button>
     <p id="phAlbum" hidden>有拍<b>影片</b>、或想保留原始畫質？<a id="phAlbumLink" target="_blank" rel="noopener">丟進 Google 共用相簿 →</a><small class="muted">（需要登入 Google 帳號）</small></p>
   </section>
-  <footer class="muted"><button class="clap" id="clap" type="button" data-v="home" aria-label="拍拍手">👏</button>鑽石婚號 · 下一站 2026.12.25 車埕</footer>
+  <footer class="muted"><button class="clap" id="clap" type="button" data-v="home" aria-label="慶祝"><svg class="lu" aria-hidden="true"><use href="#i-party"/></svg></button>鑽石婚號 · 下一站 2026.12.25 車埕</footer>
 </div>
 <dialog id="phBig" aria-label="放大的照片或影片"><img id="phBigImg" alt=""><iframe id="phBigGd" title="影片播放器" allow="autoplay; fullscreen" allowfullscreen hidden></iframe><p><span id="phBigCap"></span><button type="button" id="phPrev" aria-label="上一張">‹</button><button type="button" id="phNext" aria-label="下一張">›</button><button type="button" id="phBigHeart" class="phHeart" hidden></button><button type="button" id="phDel" hidden>刪除</button><button type="button" id="phClose">關閉</button><span id="phBigMsg" role="status"></span></p></dialog>
-<button class="share" id="share" type="button" aria-label="分享或複製網站連結">🔗 分享</button>
+<button class="share" id="share" type="button" aria-label="分享或複製網站連結"><svg class="lu" aria-hidden="true"><use href="#i-share"/></svg><span>分享</span></button>
 <nav class="tabs" aria-label="網站選單">
   <a href="#">首頁</a>
   <a href="#tt">時刻表</a>
@@ -502,9 +518,9 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <script>
 const $=id=>document.getElementById(id);
 // ── 分享按鈕：一律分享首頁網址；手機用系統分享選單，不支援就複製 ──
-$('share').onclick=async()=>{const b=$('share'),url=location.origin+location.pathname,say=t=>{b.textContent=t;setTimeout(()=>b.textContent='🔗 分享',2000)};
+$('share').onclick=async()=>{const b=$('share'),t0=b.innerHTML,url=location.origin+location.pathname,say=t=>{b.innerHTML=t;setTimeout(()=>b.innerHTML=t0,2000)};
   if(navigator.share){try{await navigator.share({title:document.title,url});return}catch(e){if(e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(url);say('✓ 已複製連結')}catch{prompt('複製這個連結：',url)}};
+  try{await navigator.clipboard.writeText(url);say('<svg class="lu" aria-hidden="true"><use href="#i-check"/></svg><span>已複製連結</span>')}catch{prompt('複製這個連結：',url)}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 // 改名：「培典老婆」現在叫玉麟。舊的留言、照片、愛心、待辦留言都是用舊名字存的，讀進來時一律換成新名字
 const RENAME={'培典老婆':'玉麟'},NM=n=>RENAME[n]||n;
@@ -611,7 +627,7 @@ function phase(){
 }
 phase();setInterval(phase,30000);
 
-// ── 首頁的 👏：按住約 1.2 秒（手機長按），或滑鼠右鍵，打開總召車廂 ──
+// ── 首頁最下面的彩帶圖示：按住約 1.2 秒（手機長按），或滑鼠右鍵，打開總召車廂 ──
 // 原本是連點 11 下，但手機連點會觸發網頁放大，所以改成長按
 {const c=$('clap');let tm=null;const open=()=>{clear();location.hash='#zongzhao'};
   const clear=()=>{clearTimeout(tm);tm=null;c.classList.remove('hold')};
@@ -711,7 +727,7 @@ function render(){
       const t=document.createElement('time');const dt=new Date(m.time);t.textContent=isNaN(dt)?'':fmt.format(dt);
       const lk=document.createElement('button');lk.type='button';lk.className='like';
       const c=m.reactions?.['👍']||0,done=!!liked[m.id];
-      lk.textContent='👍'+(c?' '+c:'');lk.setAttribute('aria-pressed',done);lk.setAttribute('aria-label',`按讚，目前 ${c} 個${done?'，你按過了':''}`);lk.disabled=done;
+      lk.innerHTML='<svg class="lu" aria-hidden="true"><use href="#i-up"/></svg>'+(c?' '+c:'');lk.setAttribute('aria-pressed',done);lk.setAttribute('aria-label',`按讚，目前 ${c} 個${done?'，你按過了':''}`);lk.disabled=done;
       lk.onclick=()=>like(m.id,lk);
       meta.append(t,lk);bu.append(p,meta);box.append(bu);
     }
