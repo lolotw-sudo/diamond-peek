@@ -177,6 +177,9 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:#05070D;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:grid;place-items:center;min-height:56px;color:var(--muted);text-decoration:none;font-size:16px;font-weight:700}
 .tabs a[aria-current=page]{color:var(--gold)}
+/* 分享按鈕：手機叫出分享選單，電腦直接複製網址 */
+.share{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:41;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--gold);color:#1A1206;font:700 16px var(--sans);box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer}
+.share:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .now{margin-top:28px;background:var(--blue);border-radius:6px;padding:16px 18px;display:grid;gap:4px}
 .now h2{font-size:28px;color:var(--gold)}
 .gifts{padding-top:36px;display:grid;gap:12px}
@@ -509,6 +512,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   <footer class="muted"><button class="clap" id="clap" type="button" data-v="home" aria-label="拍拍手">👏</button>鑽石婚號 · 下一站 2026.12.25 車埕</footer>
 </div>
 <dialog id="phBig" aria-label="放大的照片或影片"><img id="phBigImg" alt=""><iframe id="phBigGd" title="影片播放器" allow="autoplay; fullscreen" allowfullscreen hidden></iframe><p><span id="phBigCap"></span><button type="button" id="phPrev" aria-label="上一張">‹</button><button type="button" id="phNext" aria-label="下一張">›</button><button type="button" id="phBigHeart" class="phHeart" hidden></button><button type="button" id="phDel" hidden>刪除</button><button type="button" id="phClose">關閉</button><span id="phBigMsg" role="status"></span></p></dialog>
+<button class="share" id="share" type="button" aria-label="分享或複製網站連結">🔗 分享</button>
 <nav class="tabs" aria-label="網站選單">
   <a href="#">首頁</a>
   <a href="#tt">時刻表</a>
@@ -520,6 +524,10 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <script src="chars.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+// ── 分享按鈕：一律分享首頁網址；手機用系統分享選單，不支援就複製 ──
+$('share').onclick=async()=>{const b=$('share'),url=location.origin+location.pathname,say=t=>{b.textContent=t;setTimeout(()=>b.textContent='🔗 分享',2000)};
+  if(navigator.share){try{await navigator.share({title:document.title,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);say('✓ 已複製連結')}catch{prompt('複製這個連結：',url)}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 // 改名：「培典老婆」現在叫玉麟。舊的留言、照片、愛心、待辦留言都是用舊名字存的，讀進來時一律換成新名字
 const RENAME={'培典老婆':'玉麟'},NM=n=>RENAME[n]||n;
